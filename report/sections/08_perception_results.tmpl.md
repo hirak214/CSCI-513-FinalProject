@@ -1,0 +1,107 @@
+# 8.x Perception results
+
+*Owner: Shubham Kulkarni. Every number in this subsection is filled from `results/perception/summary.json`
+by `report/fill_numbers.py`; none are typed by hand.*
+
+## 8.x.1 Detector on real SAR imagery (T-PER-2)
+
+**Data and protocol.** HERIDAL [ref] is a public set of aerial photos, about 4000 x 3000 px each, taken
+from UAVs over Croatian wilderness, with a box for every person. We split the official training photos by
+*photo*, not by tile, so no tile of one photo can land in two splits:
+- 10% for validation;
+- 15% kept apart as the source of the people we paste into the simulator (section 4.2);
+- the rest for training.
+
+The official test split of 101 photos is untouched. It was evaluated **once**, after the model and the
+confidence threshold were fixed.
+
+**Training.** We fine-tuned YOLO11-s [ref] from COCO weights on 1024 px training tiles (20% overlap, 25%
+of empty tiles kept), with full rotation and both flips. It trained for {{per:training.epochs_run}}
+epochs on one {{per:training.gpu}} ({{per:training.wall_h|.1f}} h). The best epoch
+({{per:training.best_epoch}}) reached a tile-level validation mAP50 of
+{{per:training.val_tile_mAP50|.3f}}.
+
+**Inference and threshold.** Each full photo is run as 1024 px slices with 20% overlap (SAHI [ref]),
+merged by NMS. The operating threshold is the one that maximises F1 on the *validation* photos:
+{{per:threshold.conf}} (validation F1 {{per:heridal_val.best_f1|.3f}}).
+
+**Result on the official test split** ({{per:heridal_test.images}} photos,
+{{per:heridal_test.gt_boxes}} people):
+
+| Metric | Value | Target |
+|---|---|---|
+| AP50 (VOC all-point) | {{per:heridal_test.ap50_voc_allpoint|.3f}} | ≥ 0.50 ({{per:heridal_test.T_PER_2_pass}}) |
+| AP50 (pycocotools, cross-check) | {{per:heridal_test.ap50_pycocotools|.3f}} | |
+| Precision at threshold | {{per:heridal_test.precision_at_thr|.3f}} | reported |
+| Recall at threshold | {{per:heridal_test.recall_at_thr|.3f}} | reported |
+| Highest recall at any threshold | {{per:heridal_test.max_recall|.3f}} | |
+| Time per 4000 x 3000 photo (GPU, median) | {{per:heridal_test.sec_per_image_median|.2f}} s | |
+
+Per-image visual samples, with ground truth in green and detections in red, are in
+`runs/detect_eval/test/vis/`.
+
+## 8.x.2 Does the detector see people, or pasted objects? (shortcut test)
+
+Pasting real people into real imagery has a known risk: the detector may learn "something was pasted
+here" instead of "this is a person". We tested this on a tuning seed with three renders of the same
+mission:
+- **A**: bare ground;
+- **B**: only pasted distractors (debris, clothing, gear);
+- **C**: only pasted people.
+
+All three use the same blending.
+
+| Render | Objects | Detected fraction | Unmatched detections per frame |
+|---|---|---|---|
+| A bare | 0 | n/a | {{per:shortcut.A_bare.unmatched_dets_per_frame|.3f}} |
+| B distractors only | {{per:shortcut.B_distractors_only.object_instances}} | {{per:shortcut.B_distractors_only.per_object_detection_rate|.3f}} | {{per:shortcut.B_distractors_only.unmatched_dets_per_frame|.3f}} |
+| C people only | {{per:shortcut.C_persons_only.object_instances}} | {{per:shortcut.C_persons_only.per_object_detection_rate|.3f}} | {{per:shortcut.C_persons_only.unmatched_dets_per_frame|.3f}} |
+
+Verdict (decided before running: pass if B < half of C): **{{per:shortcut.verdict}}**.
+
+## 8.x.3 Geotag accuracy in simulation (T-PER-3)
+
+**Setup.** We ran {{per:sim_heldout.runs}} missions on held-out seeds ({{per:sim_heldout.seeds}}) across
+small, medium and large maps, with these settings:
+- rendered frames and the real detector;
+- people pasted from the held-out crop pool, which the detector never saw;
+- the consumer GNSS and AHRS noise of section 4.1.
+
+A tag is scored against the true victim it was built from: the majority ground-truth person under its
+detections. Tags built mostly from distractors or clutter are false tags, not geotag errors. They are
+counted in 8.x.4.
+
+| Quantity (simulation) | Median | 90th percentile | n |
+|---|---|---|---|
+| Per-look tag error | **{{per:sim_heldout.T_PER_3_tag_err_median|.2f}} m** | {{per:sim_heldout.tag_err_p90|.2f}} m | {{per:sim_heldout.n_victim_tags}} |
+| Single-detection error | {{per:sim_heldout.det_err_median|.2f}} m | {{per:sim_heldout.det_err_p90|.2f}} m | {{per:sim_heldout.n_victim_dets}} |
+
+T-PER-3 (median ≤ 3.0 m with pose noise on): **{{per:sim_heldout.T_PER_3_pass}}**.
+
+Error is dominated by GNSS position error (2.12 m per axis), which is correlated over 60 s and so is
+shared by all the frames of one look. Fusing a look's detections removes the pixel and attitude noise but
+cannot remove the GNSS bias. This is why a tag is only modestly better than a single detection. Merging
+tags across scouts and across looks (the coordinator's job, section 5) averages independent GNSS errors.
+
+![Figure 8.x: geotag error](../../results/perception/geotag_error.png)
+
+## 8.x.4 Detection and confidence inside the simulator
+
+- **Per-frame detection** over all held-out perception runs (simulation): pooled precision
+  {{per:sim_heldout.frame_precision_pooled|.3f}}, mean per-run recall
+  {{per:sim_heldout.frame_recall_mean|.3f}}. A person counts as found in a frame if a detection centre
+  falls in their box.
+- **Tag confidence (T-PER-4).** Every tag carries a confidence in [0, 1] (schema test in
+  `tests/test_perception.py`; all held-out tags in range: {{per:sim_heldout.calibration.conf_in_unit_interval}}).
+  - The confidence comes from a logistic model on three features: mean detector score, hit ratio and
+    number of hits. It is fitted on tuning runs only.
+  - On {{per:sim_heldout.calibration.n_tags}} held-out tags, of which
+    {{per:sim_heldout.calibration.real_frac|.2f}} were real people, the Brier score is
+    {{per:sim_heldout.calibration.brier|.3f}}. Always predicting the base rate would score
+    {{per:sim_heldout.calibration.brier_base_rate|.3f}}, so lower is better.
+  - The expected calibration error is {{per:sim_heldout.calibration.ece|.3f}}.
+- **Fast-mode sensor model.** For falsification, frames and the detector are replaced by a sensor model
+  *measured* from the real detector on tuning runs. It records P(detect | person in view) =
+  {{per:sensor_model.p_det_person|.3f}}, P(detect | distractor in view) =
+  {{per:sensor_model.p_det_distractor|.3f}}, {{per:sensor_model.clutter_per_frame|.3f}} clutter
+  detections per frame, and the score distribution of each.

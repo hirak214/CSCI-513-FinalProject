@@ -1,6 +1,6 @@
 # Project state (for resuming in another session)
 
-Last updated: 2026-12-06 (team decisions made, build plan agreed; no code yet), by the coordinating agent in the cloud session.
+Last updated: 2026-12-06 afternoon, by Shubham's local Claude Code session (Windows, RTX 4070 Ti SUPER), branch `shubham/sim-perception`.
 
 ## How to resume on a local machine
 
@@ -44,6 +44,27 @@ Prototype code, result files and key plots from the research agents are in `spik
 
 All team decisions are made (`docs/PLAN.md` section 9). The build runs in a local Claude Code session
 on the Mac, in `~/Developer/USC/CSCI-513-FinalProject`, following `docs/BUILD_PLAN.md`.
+
+### Simulation + perception branch (`shubham/sim-perception`, Shubham's areas)
+
+Built and tested (14 tests pass, `pytest tests/`):
+- `swarm/sim/`: 2.5D simulator on LINZ Cyclone Gabrielle orthophotos, HERIDAL compositing, kinematic
+  flight, consumer GNSS/AHRS noise, lossy comms, faults, 10 Hz trace, scoring. Deterministic across
+  PYTHONHASHSEED. Fast mode: 45-run matrix in 111 s (tuning seeds, baseline coordinator).
+- `swarm/perception/`: YOLO11 detector wrapper, geotagging with covariance, per-look tag fusion,
+  calibrated confidence. Perception never imports the simulator (unit test).
+- `swarm/coordination/baseline.py`: static-sector baseline only. The real coordinator is Hirak's and
+  Abhinav's; the interface is in the docstring of `swarm/sim/engine.py`.
+- `swarm/evaluation/`: run_matrix, shortcut_test, fit_sensor_model, perception_report, sim_report.
+- Report: `report/sections/*.tmpl.md` filled by `report/fill_numbers.py` from `results/*/summary.json`.
+  Slides: `report/slides/make_slides.py`.
+
+In progress (Dec 6): HERIDAL download -> `scripts/prepare_heridal.sh` -> YOLO11-s training on GPU ->
+threshold on val -> one test evaluation -> sensor model + calibration on tuning seeds -> held-out
+perception runs -> T-SIM-4 frames-matrix timing.
+
+T_max fixed 2026-12-06 (Shubham; team informed, no objection): small 400 s, medium 900 s,
+large 3000 s.
 
 ## Next steps
 

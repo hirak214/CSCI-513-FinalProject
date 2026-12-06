@@ -1,0 +1,10 @@
+# Large map: 960 x 1440 m, 2 x 2 LINZ tiles. T_max fixed 2026-12-06 before any held-out run (baseline reaches 95% coverage on tuning seeds at small 161-179 s, medium 506-529 s, large 1754-1888 s; T_max leaves room for losing a scout). Decided by Shubham Kulkarni, no team objection.
+name: large
+map_size: large
+n_victims: 24
+n_distractors: 24
+n_nfz: 3
+t_max: 3000.0
+duration_s: 4500.0
+comms:
+  range_m: 1500.0
