@@ -1,0 +1,17 @@
+# Python 3.13. PyTorch with CUDA: pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+numpy
+scipy
+opencv-python-headless
+pillow
+tifffile
+imagecodecs
+pyyaml
+matplotlib
+shapely
+scikit-learn
+pytest
+ultralytics==8.4.228
+sahi
+pycocotools
+onnx
+onnxruntime-gpu

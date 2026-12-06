@@ -1,0 +1,8 @@
+# Small map: 240 x 360 m, part of one LINZ tile. T_max is provisional until calibrated on tuning seeds.
+name: small
+map_size: small
+n_victims: 8
+n_distractors: 8
+n_nfz: 1
+t_max: 400.0
+duration_s: 800.0

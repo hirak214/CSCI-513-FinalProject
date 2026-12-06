@@ -1,0 +1,8 @@
+# Medium map: 480 x 720 m, one LINZ tile. T_max is provisional until calibrated on tuning seeds.
+name: medium
+map_size: medium
+n_victims: 14
+n_distractors: 14
+n_nfz: 2
+t_max: 900.0
+duration_s: 1500.0

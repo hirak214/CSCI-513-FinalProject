@@ -1,0 +1,15 @@
+# Large map: 960 x 1440 m, 2 x 2 LINZ tiles. T_max is provisional until calibrated on tuning seeds.
+name: large
+map_size: large
+ortho_tiles:
+  - data/linz/BJ39_1000_3512.tiff
+  - data/linz/BJ39_1000_3513.tiff
+  - data/linz/BJ39_1000_3412.tiff
+  - data/linz/BJ39_1000_3413.tiff
+n_victims: 24
+n_distractors: 24
+n_nfz: 3
+t_max: 3000.0
+duration_s: 4500.0
+comms:
+  range_m: 1500.0
