@@ -1,0 +1,32 @@
+{
+  "fast_matrix": {
+    "source": "runs/dev/matrix_fast_tuning",
+    "jobs": 45,
+    "errors": 0,
+    "wall_total_s": 110.7,
+    "workers": 8,
+    "frames": false,
+    "cpu_count": 24
+  },
+  "fast_matrix_45_runs_s": 110.7,
+  "overview_run": "runs/perception_heldout/medium_none_s1000",
+  "sample_frame": {
+    "run": "runs/showcase",
+    "frame": "s2_f00028_t00043.6.jpg",
+    "persons_detected": 1,
+    "persons": 1,
+    "distractors": 0,
+    "detections": 3
+  },
+  "frames_matrix": {
+    "source": "runs/perception_heldout",
+    "jobs": 45,
+    "errors": 0,
+    "wall_total_s": 1123.6,
+    "workers": 4,
+    "frames": true,
+    "cpu_count": 24
+  },
+  "frames_matrix_45_runs_min": 18.7,
+  "T_SIM_4_pass": true
+}

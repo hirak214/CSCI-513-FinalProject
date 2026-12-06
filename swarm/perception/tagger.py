@@ -14,6 +14,7 @@ ESTIMATE (noisy GNSS/baro/AHRS). No ground truth enters this module (T-PER-1; te
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -32,8 +33,10 @@ class Calibrator:
     the run metadata records `calibrated: false`."""
 
     def __init__(self, path=None):
-        p = REPO / "data" / "calibration.json" if path is None else path
-        self.params = json.loads(p.read_text()) if p.exists() else None
+        cands = [Path(path)] if path is not None else [REPO / "data" / "calibration.json",
+                                                        REPO / "configs" / "perception" / "calibration.json"]
+        p = next((c for c in cands if c.exists()), None)   # local fit first, then the committed copy
+        self.params = json.loads(p.read_text()) if p is not None else None
 
     @property
     def calibrated(self) -> bool:

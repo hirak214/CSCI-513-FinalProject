@@ -1,0 +1,72 @@
+{
+  "config": "small",
+  "seed": 3,
+  "rows": [
+    {
+      "blur_match_gsd_m": 0.06,
+      "imgsz": 1280,
+      "conf": 0.367,
+      "person_rate": 0.20320855614973263,
+      "distractor_rate": 0.0,
+      "person_instances": 187,
+      "distractor_instances": 171,
+      "unmatched_per_frame": 0.033112582781456956,
+      "shortcut_ok": true
+    },
+    {
+      "blur_match_gsd_m": 0.06,
+      "imgsz": 1920,
+      "conf": 0.367,
+      "person_rate": 0.19786096256684493,
+      "distractor_rate": 0.0,
+      "person_instances": 187,
+      "distractor_instances": 171,
+      "unmatched_per_frame": 0.1423841059602649,
+      "shortcut_ok": true
+    },
+    {
+      "blur_match_gsd_m": 0.045,
+      "imgsz": 1280,
+      "conf": 0.367,
+      "person_rate": 0.20320855614973263,
+      "distractor_rate": 0.0,
+      "person_instances": 187,
+      "distractor_instances": 171,
+      "unmatched_per_frame": 0.033112582781456956,
+      "shortcut_ok": true
+    },
+    {
+      "blur_match_gsd_m": 0.045,
+      "imgsz": 1920,
+      "conf": 0.367,
+      "person_rate": 0.20320855614973263,
+      "distractor_rate": 0.0,
+      "person_instances": 187,
+      "distractor_instances": 171,
+      "unmatched_per_frame": 0.1390728476821192,
+      "shortcut_ok": true
+    },
+    {
+      "blur_match_gsd_m": 0.0,
+      "imgsz": 1280,
+      "conf": 0.367,
+      "person_rate": 0.24598930481283424,
+      "distractor_rate": 0.0,
+      "person_instances": 187,
+      "distractor_instances": 171,
+      "unmatched_per_frame": 0.033112582781456956,
+      "shortcut_ok": true
+    },
+    {
+      "blur_match_gsd_m": 0.0,
+      "imgsz": 1920,
+      "conf": 0.367,
+      "person_rate": 0.24064171122994651,
+      "distractor_rate": 0.0,
+      "person_instances": 187,
+      "distractor_instances": 171,
+      "unmatched_per_frame": 0.1390728476821192,
+      "shortcut_ok": true
+    }
+  ]
+}

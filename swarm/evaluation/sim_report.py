@@ -5,7 +5,7 @@
 
 Writes
   results/sim/summary.json             matrix wall-clock times (fast mode and rendered + detector mode)
-  results/sim/overview_medium.png      mission overview of one run
+  results/sim/overview_medium.jpg      mission overview of one run
   results/sim/sample_frame_annotated.jpg   a saved scout frame with ground truth and detections drawn
 """
 from __future__ import annotations
@@ -35,10 +35,14 @@ def annotate(run: Path, out: Path) -> dict | None:
     def fid(p):
         return int(p.stem.split("_f")[1].split("_")[0])
 
-    # most informative saved frame: most persons, then most distractors, then most detections
+    # most informative saved frame: a detected person first, then most persons, distractors, detections
     def key(p):
         g = gt.get(fid(p), {}).get("gt", [])
-        return (sum(x["is_person"] for x in g), sum(not x["is_person"] for x in g), len(dets.get(fid(p), [])))
+        d = dets.get(fid(p), [])
+        found = sum(1 for x in g if x["is_person"] and any(
+            x["bbox"][0] - 10 <= q["uv"][0] <= x["bbox"][2] + 10 and x["bbox"][1] - 10 <= q["uv"][1] <= x["bbox"][3] + 10
+            for q in d))
+        return (found, sum(x["is_person"] for x in g), sum(not x["is_person"] for x in g), len(d))
 
     best = max(frames, key=key)
     img = cv2.imread(str(best))
@@ -52,7 +56,7 @@ def annotate(run: Path, out: Path) -> dict | None:
         cv2.putText(img, f"{d['score']:.2f}", (u + 28, v - 10), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 120, 20), 2)
     cv2.imwrite(str(out), img, [cv2.IMWRITE_JPEG_QUALITY, 92])
     k = key(best)
-    return dict(frame=best.name, persons=k[0], distractors=k[1], detections=k[2])
+    return dict(frame=best.name, persons_detected=k[0], persons=k[1], distractors=k[2], detections=k[3])
 
 
 def main():
@@ -76,7 +80,7 @@ def main():
         s["T_SIM_4_pass"] = bool(t["errors"] == 0 and t["wall_total_s"] * 45 / t["jobs"] < 3 * 3600)
     if a.overview_run:
         from swarm.sim.overview import make_overview
-        make_overview(a.overview_run, OUT / "overview_medium.png")
+        make_overview(a.overview_run, OUT / "overview_medium.jpg", show_score=False)
         s["overview_run"] = a.overview_run
     if a.frame_run:
         info = annotate(Path(a.frame_run), OUT / "sample_frame_annotated.jpg")

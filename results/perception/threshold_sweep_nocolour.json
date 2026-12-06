@@ -1,0 +1,70 @@
+{
+  "config": "small",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "summary": [
+    {
+      "label": "nocolour",
+      "overrides": [
+        "appearance.colour_transfer=0"
+      ],
+      "thr": 0.2,
+      "runs": 5,
+      "recall_ceiling": 0.65,
+      "true_tags_per_run": 10.4,
+      "false_tags_per_run": 90.6
+    }
+  ],
+  "runs": [
+    {
+      "thr": 0.2,
+      "seed": 0,
+      "victims": 8,
+      "victims_with_true_tag": 4,
+      "recall_ceiling": 0.5,
+      "true_tags": 9,
+      "false_tags": 141
+    },
+    {
+      "thr": 0.2,
+      "seed": 1,
+      "victims": 8,
+      "victims_with_true_tag": 7,
+      "recall_ceiling": 0.875,
+      "true_tags": 17,
+      "false_tags": 116
+    },
+    {
+      "thr": 0.2,
+      "seed": 2,
+      "victims": 8,
+      "victims_with_true_tag": 4,
+      "recall_ceiling": 0.5,
+      "true_tags": 7,
+      "false_tags": 41
+    },
+    {
+      "thr": 0.2,
+      "seed": 3,
+      "victims": 8,
+      "victims_with_true_tag": 5,
+      "recall_ceiling": 0.625,
+      "true_tags": 6,
+      "false_tags": 21
+    },
+    {
+      "thr": 0.2,
+      "seed": 4,
+      "victims": 8,
+      "victims_with_true_tag": 6,
+      "recall_ceiling": 0.75,
+      "true_tags": 13,
+      "false_tags": 134
+    }
+  ]
+}

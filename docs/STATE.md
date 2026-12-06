@@ -59,9 +59,19 @@ Built and tested (14 tests pass, `pytest tests/`):
 - Report: `report/sections/*.tmpl.md` filled by `report/fill_numbers.py` from `results/*/summary.json`.
   Slides: `report/slides/make_slides.py`.
 
-In progress (Dec 6): HERIDAL download -> `scripts/prepare_heridal.sh` -> YOLO11-s training on GPU ->
-threshold on val -> one test evaluation -> sensor model + calibration on tuning seeds -> held-out
-perception runs -> T-SIM-4 frames-matrix timing.
+Results (Dec 6, all produced by scripts; numbers in `results/*/summary.json`):
+- T-PER-2 PASS: HERIDAL official test split (101 photos, evaluated once) AP50 0.751, P 0.801 / R 0.715
+  at the validation-chosen threshold 0.367. Detector: YOLO11-s, two-stage fine-tune, chosen on val.
+- T-PER-3 PASS: held-out sim (45 missions, seeds 1000-1004) per-look tag geotag median 2.35 m.
+- T-PER-4 PASS: all 18,269 held-out tags have confidence in [0, 1].
+- T-SIM-4 PASS: 45 rendered + detector missions in 18.7 min (4 workers).
+- Finding: detection drops on simulated frames (people ~40 px vs ~66 px in HERIDAL). Scout per-frame
+  threshold 0.2 chosen on tuning seeds; ~68% of victims reach a true tag in one look; ~400 tags per
+  mission, 3% real; calibrated confidence max 0.39. The static-sector baseline (report if one tag
+  >= 0.5) therefore reports no victims. **The real coordinator must fuse evidence across tags and
+  looks and use confirmation looks (T-COORD-1, T-COORD-3).**
+- Fitted perception files are committed in `configs/perception/` (loaders fall back to them).
+  Detector weights are not in git; share separately for rendered-frame runs.
 
 T_max fixed 2026-12-06 (Shubham; team informed, no objection): small 400 s, medium 900 s,
 large 3000 s.

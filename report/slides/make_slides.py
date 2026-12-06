@@ -53,12 +53,16 @@ def slide(title, kicker, bullets, image=None, img_left=True, notes="", img_w=6.6
     tt.paragraphs[0].runs[0].font.color.rgb = INK
     x_img, x_txt = (0.6, 0.6 + img_w + 0.4) if img_left else (13.333 - 0.6 - img_w, 0.6)
     txt_w = 13.333 - 1.2 - img_w - 0.4 if image else 12
+    pic = None
     if image and (REPO / image).exists():
         pic = s.shapes.add_picture(str(REPO / image), Inches(x_img), Inches(1.75), width=Inches(img_w))
         if pic.height > Inches(5.3):
             ratio = Inches(5.3) / pic.height
             pic.height = Inches(5.3)
             pic.width = Emu(int(pic.width * ratio))
+            if img_left:   # narrow (portrait) image: pull the text in next to it
+                x_txt = pic.width / 914400 + 0.6 + 0.5
+                txt_w = 13.333 - 0.6 - x_txt
         if caption:
             c = s.shapes.add_textbox(Inches(x_img), Inches(1.75) + pic.height + Inches(0.05), Inches(img_w),
                                      Inches(0.4)).text_frame
@@ -87,10 +91,10 @@ slide("A simulator built for hundreds of missions", "Simulation environment",
        "Scenario generator: map size, NFZs, obstacles, victims, distractors, seed",
        f"Deterministic: same seed, byte-identical trace",
        f"  fast mode: {simr.get('fast_matrix_45_runs_s', 'n/a')} s for all 45 evaluation missions",
-       f"  with rendered cameras + detector: {simr.get('frames_matrix_45_runs_min', 'n/a')} min for 45 missions (target < 180)",
+       f"  with rendered cameras + detector: {simr.get('frames_matrix_45_runs_min', 'n/a')} min for 45 missions (target < 180 min)",
        "Gazebo ≈ 1x real time, not repeatable → custom 2.5D Python sim"],
-      image="results/sim/overview_medium.png", img_w=5.6,
-      caption="Medium map (480 x 720 m): sector lanes, NFZs (red), true victims (x), reports (o)",
+      image="results/sim/overview_medium.jpg", img_w=5.6,
+      caption="Held-out medium map (480 x 720 m): scout lanes, NFZs (red), obstacles (grey), victims (x), distractors (+)",
       notes=(
           "I built the simulation environment. We need hundreds of missions, for the evaluation matrix and for "
           "falsification, so speed and repeatability mattered more than photorealistic physics. Gazebo with "
@@ -110,11 +114,11 @@ slide("What a scout actually sees", "Camera + compositing",
        "Real HERIDAL people pasted at known positions",
        "  crops from photos the detector never trained or tested on",
        "  colour match, sun shadow, blur match, sensor noise, JPEG",
-       "Pasted debris and clothing as distractors",
+       "Pasted rocks, shrubs, debris and fabric as distractors",
        f"Shortcut test: pasted non-people detected {f(sc_b, 2)} vs people {f(sc_c, 2)}",
        "  the detector is not just finding 'pasted things'"],
       image="results/sim/sample_frame_annotated.jpg", img_w=6.4,
-      caption="Rendered frame: green = true person, orange = distractor, blue = detection with score",
+      caption="Rendered frame (tuning seed): green = true person, blue = detection with score; the weak ones are false alarms on flood debris",
       notes=(
           "This is a real frame from a scout camera. We render the orthophoto through an exact pinhole "
           "homography from the drone's true pose, then paste real aerial photos of people from the HERIDAL "
@@ -139,7 +143,7 @@ slide("Vision-based person tagging", "Perception",
        f"  {f(reach)} of victims reach a true tag in one look",
        "Pixel → ground with the scout's noisy pose + covariance; one calibrated tag per look",
        f"Geotag error, held-out sim: median {f(med, 2, ' m')} (target ≤ 3 m)"],
-      image="results/perception/heridal_test_example.png", img_w=6.2,
+      image="results/perception/heridal_test_example.jpg", img_w=6.2,
       caption=f"HERIDAL test photo: green = labelled person, red = detection >= {thr.get('conf', 'n/a')}",
       notes=(
           "For vision, we fine-tuned YOLO11 on HERIDAL, a real dataset of drone photos of people in "

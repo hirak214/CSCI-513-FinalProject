@@ -1,0 +1,17 @@
+{
+  "intercept": -2.480559180897594,
+  "coef": [
+    1.3332521169938247,
+    0.6224928407604733,
+    0.29510744508667996
+  ],
+  "features": [
+    "logit(mean_score)",
+    "hit_ratio",
+    "log(n_hits)"
+  ],
+  "n_tags": 1856,
+  "base_rate": 0.06303879310344827,
+  "brier_train": 0.05506695037960272,
+  "source": "tuning runs in runs/tuning_frames"
+}

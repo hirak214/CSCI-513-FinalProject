@@ -144,6 +144,9 @@ def main():
             n_tags=int(len(c)), real_frac=float(yv.mean()), brier=float(np.mean((c - yv) ** 2)),
             brier_base_rate=float(np.mean((yv.mean() - yv) ** 2)),
             ece=float(sum(b["n"] * abs(b["mean_conf"] - b["frac_real"]) for b in bins) / max(len(c), 1)),
+            brier_skill=float(1 - np.mean((c - yv) ** 2) / max(np.mean((yv.mean() - yv) ** 2), 1e-12)),
+            max_conf=float(c.max()), n_conf_ge_half=int((c >= 0.5).sum()),
+            tags_per_run=float(len(c) / max(len(runs), 1)),
             conf_in_unit_interval=bool(((c >= 0) & (c <= 1)).all()), bins=bins)
         fig, ax = plt.subplots(figsize=(6, 3.4), dpi=160)
         bins = np.linspace(0, 10, 41)

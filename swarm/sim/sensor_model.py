@@ -12,6 +12,7 @@ used and the run metadata says so.
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import numpy as np
 
@@ -26,9 +27,11 @@ PLACEHOLDER = dict(source="placeholder (docs/research/03-geotagging.md s7)", p_d
 
 
 def load_sensor_model(path=None) -> dict:
-    p = REPO / "data" / "sensor_model.json" if path is None else path
-    if p.exists():
-        return json.loads(p.read_text())
+    cands = [Path(path)] if path is not None else [REPO / "data" / "sensor_model.json",
+                                                    REPO / "configs" / "perception" / "sensor_model.json"]
+    for p in cands:          # local fit first, then the committed copy of the team's fit
+        if p.exists():
+            return json.loads(p.read_text())
     return dict(PLACEHOLDER)
 
 

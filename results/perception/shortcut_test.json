@@ -1,0 +1,27 @@
+{
+  "seed": 2,
+  "config": "small",
+  "conf": 0.2,
+  "A_bare": {
+    "frames": 310,
+    "object_instances": 0,
+    "objects_detected": 0,
+    "per_object_detection_rate": 0.0,
+    "unmatched_dets_per_frame": 0.17419354838709677
+  },
+  "B_distractors_only": {
+    "frames": 310,
+    "object_instances": 198,
+    "objects_detected": 7,
+    "per_object_detection_rate": 0.03535353535353535,
+    "unmatched_dets_per_frame": 0.17419354838709677
+  },
+  "C_persons_only": {
+    "frames": 310,
+    "object_instances": 196,
+    "objects_detected": 48,
+    "per_object_detection_rate": 0.24489795918367346,
+    "unmatched_dets_per_frame": 0.1967741935483871
+  },
+  "verdict": "PASS: pasted non-person objects are rarely detected"
+}

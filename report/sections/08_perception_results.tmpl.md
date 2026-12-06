@@ -138,11 +138,19 @@ tags across scouts and across looks (the coordinator's job, section 5) averages 
   `tests/test_perception.py`; all held-out tags in range: {{per:sim_heldout.calibration.conf_in_unit_interval}}).
   - The confidence comes from a logistic model on three features: mean detector score, hit ratio and
     number of hits. It is fitted on tuning runs only.
-  - On {{per:sim_heldout.calibration.n_tags}} held-out tags, of which
-    {{per:sim_heldout.calibration.real_frac|.2f}} were real people, the Brier score is
-    {{per:sim_heldout.calibration.brier|.3f}}. Always predicting the base rate would score
-    {{per:sim_heldout.calibration.brier_base_rate|.3f}}, so lower is better.
-  - The expected calibration error is {{per:sim_heldout.calibration.ece|.3f}}.
+  - On {{per:sim_heldout.calibration.n_tags}} held-out tags
+    ({{per:sim_heldout.calibration.tags_per_run|.0f}} per mission), the share that were real people is
+    {{per:sim_heldout.calibration.real_frac|.3f}}.
+  - The confidence is honest: expected calibration error {{per:sim_heldout.calibration.ece|.3f}}.
+  - It carries little information. Its Brier skill score against always guessing the base rate is
+    {{per:sim_heldout.calibration.brier_skill|.3f}} (0 = no better, 1 = perfect). On tuning tags, no
+    single feature separates real from false tags well (`fit_sensor_model`; see 8.x.2 for why).
+  - **Consequence for the coordinator.** The highest confidence of any held-out tag is
+    {{per:sim_heldout.calibration.max_conf|.2f}}, and {{per:sim_heldout.calibration.n_conf_ge_half}}
+    tags reach 0.5. A coordinator that reports a victim only when one tag is more likely real than not
+    (our static-sector baseline) reports nothing. Evidence has to be **combined** across tags, scouts
+    and looks, for example by fusing log-odds of overlapping tags and sending confirmation looks
+    (T-COORD-3), before any location is more likely a person than not.
 - **Fast-mode sensor model.** For falsification, frames and the detector are replaced by a sensor model
   *measured* from the real detector on tuning runs. It records P(detect | person in view) =
   {{per:sensor_model.p_det_person|.3f}}, P(detect | distractor in view) =

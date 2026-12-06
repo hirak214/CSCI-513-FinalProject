@@ -1,0 +1,31 @@
+{
+  "rule": "highest VOC AP50 on full HERIDAL validation photos",
+  "candidates": [
+    {
+      "weights": "data/models/stage1_best_e4.pt",
+      "eval_dir": "runs\\detect_eval\\val_cand0",
+      "ap50": 0.5134,
+      "best_f1": 0.5893,
+      "best_f1_conf": 0.2058,
+      "max_recall": 0.7177
+    },
+    {
+      "weights": "runs/detect/heridal_y11s_t1024_s2/weights/best.pt",
+      "eval_dir": "runs\\detect_eval\\val_cand1",
+      "ap50": 0.6979,
+      "best_f1": 0.7248,
+      "best_f1_conf": 0.4274,
+      "max_recall": 0.8018
+    },
+    {
+      "weights": "runs/detect/heridal_y11s_t1024_s2/weights/last.pt",
+      "eval_dir": "runs\\detect_eval\\val_cand2",
+      "ap50": 0.7412,
+      "best_f1": 0.7548,
+      "best_f1_conf": 0.3667,
+      "max_recall": 0.8258
+    }
+  ],
+  "selected": "runs/detect/heridal_y11s_t1024_s2/weights/last.pt",
+  "threshold": 0.367
+}

@@ -1,0 +1,29 @@
+{
+  "source": "measured on 10 tuning runs (6498 frames), real detector, tuning crop pool",
+  "p_det_person": 0.41414141414141414,
+  "person_score_beta": [
+    3.7344726102512062,
+    4.955243491104792
+  ],
+  "p_det_distractor": 0.039473684210526314,
+  "distractor_score_beta": [
+    6.088838086078035,
+    5.619996821647846
+  ],
+  "clutter_per_frame": 0.45013850415512463,
+  "clutter_score_beta": [
+    5.699419035652139,
+    12.012421647546386
+  ],
+  "center_px_sigma": 5.066696351944965,
+  "box_scale": 1.0,
+  "conf_threshold": 0.2,
+  "counts": {
+    "person_instances": 594,
+    "person_hits": 246,
+    "distractor_instances": 608,
+    "distractor_hits": 24,
+    "clutter_dets": 2925,
+    "frames": 6498
+  }
+}

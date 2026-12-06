@@ -1,0 +1,5 @@
+{
+  "conf": 0.367,
+  "source": "best F1 on HERIDAL validation photos (SAHI 1024)",
+  "val_best_f1": 0.7548
+}

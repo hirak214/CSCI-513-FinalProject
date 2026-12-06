@@ -1,0 +1,28 @@
+{
+  "conf": 0.2,
+  "source": "mission-level sweep on tuning seeds 0-4, small map (results/perception/threshold_sweep_*.json)",
+  "rule": "largest share of victims reaching a true tag without more than doubling false tags vs the next threshold up",
+  "sweep": [
+    {
+      "thr": 0.1,
+      "runs": 5,
+      "recall_ceiling": 0.725,
+      "true_tags_per_run": 13.0,
+      "false_tags_per_run": 197.2
+    },
+    {
+      "thr": 0.2,
+      "runs": 5,
+      "recall_ceiling": 0.675,
+      "true_tags_per_run": 10.8,
+      "false_tags_per_run": 89.6
+    },
+    {
+      "thr": 0.367,
+      "runs": 5,
+      "recall_ceiling": 0.525,
+      "true_tags_per_run": 7.4,
+      "false_tags_per_run": 25.0
+    }
+  ]
+}

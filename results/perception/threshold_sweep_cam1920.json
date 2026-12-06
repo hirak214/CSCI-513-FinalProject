@@ -1,0 +1,128 @@
+{
+  "config": "small",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "summary": [
+    {
+      "label": "cam1920",
+      "overrides": [
+        "camera.width=1920",
+        "camera.height=1440"
+      ],
+      "thr": 0.2,
+      "runs": 5,
+      "recall_ceiling": 0.725,
+      "true_tags_per_run": 12.8,
+      "false_tags_per_run": 305.0
+    },
+    {
+      "label": "cam1920",
+      "overrides": [
+        "camera.width=1920",
+        "camera.height=1440"
+      ],
+      "thr": 0.3,
+      "runs": 5,
+      "recall_ceiling": 0.675,
+      "true_tags_per_run": 10.0,
+      "false_tags_per_run": 125.4
+    }
+  ],
+  "runs": [
+    {
+      "thr": 0.2,
+      "seed": 0,
+      "victims": 8,
+      "victims_with_true_tag": 6,
+      "recall_ceiling": 0.75,
+      "true_tags": 15,
+      "false_tags": 392
+    },
+    {
+      "thr": 0.2,
+      "seed": 1,
+      "victims": 8,
+      "victims_with_true_tag": 6,
+      "recall_ceiling": 0.75,
+      "true_tags": 16,
+      "false_tags": 360
+    },
+    {
+      "thr": 0.2,
+      "seed": 2,
+      "victims": 8,
+      "victims_with_true_tag": 5,
+      "recall_ceiling": 0.625,
+      "true_tags": 9,
+      "false_tags": 234
+    },
+    {
+      "thr": 0.2,
+      "seed": 3,
+      "victims": 8,
+      "victims_with_true_tag": 6,
+      "recall_ceiling": 0.75,
+      "true_tags": 9,
+      "false_tags": 149
+    },
+    {
+      "thr": 0.2,
+      "seed": 4,
+      "victims": 8,
+      "victims_with_true_tag": 6,
+      "recall_ceiling": 0.75,
+      "true_tags": 15,
+      "false_tags": 390
+    },
+    {
+      "thr": 0.3,
+      "seed": 0,
+      "victims": 8,
+      "victims_with_true_tag": 5,
+      "recall_ceiling": 0.625,
+      "true_tags": 9,
+      "false_tags": 176
+    },
+    {
+      "thr": 0.3,
+      "seed": 1,
+      "victims": 8,
+      "victims_with_true_tag": 6,
+      "recall_ceiling": 0.75,
+      "true_tags": 13,
+      "false_tags": 153
+    },
+    {
+      "thr": 0.3,
+      "seed": 2,
+      "victims": 8,
+      "victims_with_true_tag": 5,
+      "recall_ceiling": 0.625,
+      "true_tags": 9,
+      "false_tags": 81
+    },
+    {
+      "thr": 0.3,
+      "seed": 3,
+      "victims": 8,
+      "victims_with_true_tag": 5,
+      "recall_ceiling": 0.625,
+      "true_tags": 5,
+      "false_tags": 44
+    },
+    {
+      "thr": 0.3,
+      "seed": 4,
+      "victims": 8,
+      "victims_with_true_tag": 6,
+      "recall_ceiling": 0.75,
+      "true_tags": 14,
+      "false_tags": 173
+    }
+  ]
+}

@@ -25,7 +25,9 @@ def scout_threshold() -> float:
     HERIDAL photos, and a scout fuses several frames into one calibrated tag, so this threshold is chosen at
     the mission level on tuning seeds (swarm/evaluation/threshold_sweep.py). Falls back to the HERIDAL one."""
     import json
-    for f in (SCOUT_THRESHOLD_FILE, HERIDAL_THRESHOLD_FILE):
+    committed = REPO / "configs" / "perception"
+    for f in (SCOUT_THRESHOLD_FILE, committed / "scout_threshold.json", HERIDAL_THRESHOLD_FILE,
+              committed / "threshold.json"):
         if f.exists():
             return float(json.loads(f.read_text())["conf"])
     return 0.25

@@ -21,7 +21,8 @@ from swarm.interfaces import DRONE_IDS
 COLORS = {"s0": "#e8590c", "s1": "#1c7ed6", "s2": "#2f9e44", "c": "#ae3ec9"}
 
 
-def make_overview(run_dir: str | Path, out: str | Path | None = None, t_cut: float | None = None):
+def make_overview(run_dir: str | Path, out: str | Path | None = None, t_cut: float | None = None,
+                  show_score: bool = True):
     d = Path(run_dir)
     meta = json.loads((d / "meta.json").read_text())
     scn = meta["scenario"]
@@ -68,7 +69,7 @@ def make_overview(run_dir: str | Path, out: str | Path | None = None, t_cut: flo
     ax.set_ylabel("y North (m)")
     sc = json.loads((d / "score.json").read_text()) if (d / "score.json").exists() else {}
     ttl = f"{meta['config']['map_size']} map, seed {meta['seed']} ({'rendered + detector' if meta['frames_mode'] else 'sensor-model fast mode'})"
-    if sc:
+    if sc and show_score:
         ttl += f"\nrecall {sc['recall']:.2f}, false-victim rate {sc['false_victim_rate']:.2f}, " \
                f"95% coverage at {sc['t_cov95']} s"
     ax.set_title(ttl, fontsize=9)
