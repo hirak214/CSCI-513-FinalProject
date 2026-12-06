@@ -1,4 +1,4 @@
-# Medium map: 480 x 720 m, one LINZ tile. T_max is provisional until calibrated on tuning seeds.
+# Medium map: 480 x 720 m, a window centred in the 2 x 2 LINZ mosaic. T_max fixed 2026-12-06 before any held-out run (baseline reaches 95% coverage on tuning seeds at small 161-179 s, medium 506-529 s, large 1754-1888 s; T_max leaves room for losing a scout). Decided by Shubham Kulkarni, no team objection.
 name: medium
 map_size: medium
 n_victims: 14

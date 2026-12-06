@@ -63,7 +63,7 @@ In progress (Dec 6): HERIDAL download -> `scripts/prepare_heridal.sh` -> YOLO11-
 threshold on val -> one test evaluation -> sensor model + calibration on tuning seeds -> held-out
 perception runs -> T-SIM-4 frames-matrix timing.
 
-Provisional T_max (needs team agreement before any held-out coverage run): small 400 s, medium 900 s,
+T_max fixed 2026-12-06 (Shubham; team informed, no objection): small 400 s, medium 900 s,
 large 3000 s.
 
 ## Next steps
