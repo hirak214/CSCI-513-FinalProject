@@ -2,7 +2,7 @@
 (Sightline-style augmentation: full rotation, vertical and horizontal flips), single class.
 
   python training/train_detector.py --model yolo11s.pt --epochs 1 --fraction 0.1 --name timing   # timing run
-  python training/train_detector.py --model yolo11s.pt --epochs 60 --name heridal_y11s_t1024
+  python training/train_detector.py --model yolo11s.pt --epochs 40 --name heridal_y11s_t1024
 """
 import argparse
 import shutil
@@ -16,19 +16,23 @@ def main():
     ap.add_argument("--model", default="yolo11s.pt")
     ap.add_argument("--data", default=str(REPO / "data" / "heridal_tiles1024" / "data.yaml"))
     ap.add_argument("--imgsz", type=int, default=1024)
-    ap.add_argument("--epochs", type=int, default=60)
-    ap.add_argument("--patience", type=int, default=15)
-    ap.add_argument("--batch", type=int, default=12)
-    ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--epochs", type=int, default=40)
+    ap.add_argument("--patience", type=int, default=10)
+    ap.add_argument("--batch", type=int, default=8)
+    ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--fraction", type=float, default=1.0)
     ap.add_argument("--name", default="heridal_y11s_t1024")
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--resume", action="store_true", help="continue runs/detect/<name>/weights/last.pt after a crash")
     a = ap.parse_args()
     import time
     t0 = time.time()
     from ultralytics import YOLO
-    model = YOLO(a.model)
-    model.train(data=a.data, imgsz=a.imgsz, epochs=a.epochs, patience=a.patience, batch=a.batch, device=0,
+    last = REPO / "runs" / "detect" / a.name / "weights" / "last.pt"
+    if a.resume and last.exists():
+        YOLO(str(last)).train(resume=True)
+    else:
+        YOLO(a.model).train(data=a.data, imgsz=a.imgsz, epochs=a.epochs, patience=a.patience, batch=a.batch, device=0,
                 workers=a.workers, single_cls=True, seed=a.seed, deterministic=False, degrees=180, flipud=0.5,
                 fliplr=0.5, fraction=a.fraction, project=str(REPO / "runs" / "detect"), name=a.name,
                 exist_ok=True, plots=True, amp=True, cache=False)
