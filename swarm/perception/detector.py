@@ -1,8 +1,8 @@
 """Person detector wrapper (T-PER-1, T-PER-2).
 
-Our own YOLO11 model, fine-tuned on HERIDAL train tiles (training/train_detector.py). The sim camera has
-the same ground resolution as the training tiles (people ~45 px), so a full 1280 x 960 frame is run at
-imgsz 1280 without slicing; for 4000 x 3000 HERIDAL photos use SAHI slicing (training/eval_person.py).
+Our own YOLO11 model, fine-tuned on HERIDAL train tiles (training/train_detector.py). A full 1280 x 960
+sim frame is run at imgsz = frame width without slicing; 4000 x 3000 HERIDAL photos use SAHI slicing
+(training/eval_person.py). People are ~40 px long in sim frames (3.8 cm/px) vs ~66 px in HERIDAL.
 
 The detector receives an image and nothing else. It cannot see ground truth.
 """
@@ -16,6 +16,19 @@ from swarm.config import REPO
 from swarm.interfaces import Detection
 
 DEFAULT_WEIGHTS = REPO / "data" / "models" / "heridal_y11s_t1024_best.pt"
+HERIDAL_THRESHOLD_FILE = REPO / "data" / "models" / "threshold.json"      # best F1 on HERIDAL val (T-PER-2)
+SCOUT_THRESHOLD_FILE = REPO / "data" / "models" / "scout_threshold.json"  # per-frame threshold on scouts
+
+
+def scout_threshold() -> float:
+    """Per-frame detection threshold used on the scouts. Detector scores on simulator frames run lower than on
+    HERIDAL photos, and a scout fuses several frames into one calibrated tag, so this threshold is chosen at
+    the mission level on tuning seeds (swarm/evaluation/threshold_sweep.py). Falls back to the HERIDAL one."""
+    import json
+    for f in (SCOUT_THRESHOLD_FILE, HERIDAL_THRESHOLD_FILE):
+        if f.exists():
+            return float(json.loads(f.read_text())["conf"])
+    return 0.25
 
 
 class YoloDetector:

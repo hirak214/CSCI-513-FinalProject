@@ -23,7 +23,8 @@ def main(argv=None):
     ap.add_argument("--no-frames", action="store_true", help="skip rendering; use the measured sensor model")
     ap.add_argument("--no-detector", action="store_true", help="render frames but do not run the detector")
     ap.add_argument("--weights", default=None)
-    ap.add_argument("--conf", type=float, default=None, help="detector threshold (default: chosen on val)")
+    ap.add_argument("--conf", type=float, default=None, help="detector threshold (default: scout threshold)")
+    ap.add_argument("--imgsz", type=int, default=None, help="detector inference size (default: camera frame width)")
     ap.add_argument("--save-frames", type=int, default=0, help="save up to N rendered frames")
     ap.add_argument("--kill", default=None, help="scout id to kill, e.g. s1")
     ap.add_argument("--kill-time", type=float, default=None)
@@ -49,10 +50,9 @@ def main(argv=None):
     cfg = load_config(a.config, seed=a.seed, **ov)
     detector = None
     if not a.no_frames and not a.no_detector:
-        from swarm.perception.detector import DEFAULT_WEIGHTS, YoloDetector
-        thr_file = REPO / "data" / "models" / "threshold.json"
-        conf = a.conf if a.conf is not None else (json.loads(thr_file.read_text())["conf"] if thr_file.exists() else 0.25)
-        detector = YoloDetector(a.weights or DEFAULT_WEIGHTS, conf=conf)
+        from swarm.perception.detector import DEFAULT_WEIGHTS, YoloDetector, scout_threshold
+        conf = a.conf if a.conf is not None else scout_threshold()
+        detector = YoloDetector(a.weights or DEFAULT_WEIGHTS, conf=conf, imgsz=a.imgsz or cfg.camera.width)
     out = a.out or os.path.join("runs", f"{cfg.name}_seed{cfg.seed}{'_fast' if a.no_frames else ''}")
     meta = Mission(cfg, out, frames=not a.no_frames, detector=detector, save_frames=a.save_frames).run()
     sc = score_run(out)

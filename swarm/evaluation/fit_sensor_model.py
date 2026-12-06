@@ -91,7 +91,8 @@ def main():
             X.append(Calibrator.features(t["det_score_mean"], t["n_hits"] / max(t["n_frames_in_view"], 1), t["n_hits"]))
             y.append(label)
         conf_thr = meta.get("detector_conf", conf_thr)
-    thr = a.conf if a.conf is not None else json.loads((REPO / "data" / "models" / "threshold.json").read_text())["conf"]
+    from swarm.perception.detector import scout_threshold
+    thr = a.conf if a.conf is not None else scout_threshold()
     sm = dict(source=f"measured on {len(runs)} tuning runs ({n_frames} frames), real detector, tuning crop pool",
               p_det_person=hit_person / max(per_person, 1), person_score_beta=beta_fit(s_person),
               p_det_distractor=hit_distr / max(per_distr, 1), distractor_score_beta=beta_fit(s_distr),

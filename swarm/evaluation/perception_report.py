@@ -91,7 +91,9 @@ def main():
         f = REPO / "runs" / "detect_eval" / split / "metrics.json"
         if f.exists():
             summary[f"heridal_{split}"] = json.loads(f.read_text())
-    for key, f in (("threshold", "data/models/threshold.json"), ("sensor_model", "data/sensor_model.json"),
+    for key, f in (("threshold", "data/models/threshold.json"), ("scout_threshold", "data/models/scout_threshold.json"),
+                   ("threshold_sweep", "results/perception/threshold_sweep_base.json"),
+                   ("sensor_model", "data/sensor_model.json"),
                    ("calibration", "data/calibration.json"), ("shortcut", "results/perception/shortcut_test.json"),
                    ("selection", "data/models/selected.json")):
         if (REPO / f).exists():

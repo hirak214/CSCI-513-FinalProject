@@ -50,8 +50,8 @@ def main():
     ap.add_argument("--duration", type=float, default=260.0)
     a = ap.parse_args()
     assert a.seed < 1000, "shortcut test runs on tuning seeds"
-    from swarm.perception.detector import YoloDetector
-    thr = json.loads((REPO / "data" / "models" / "threshold.json").read_text())["conf"]
+    from swarm.perception.detector import YoloDetector, scout_threshold
+    thr = scout_threshold()
     det = YoloDetector(conf=thr)
     out = REPO / "results" / "perception"
     out.mkdir(parents=True, exist_ok=True)
