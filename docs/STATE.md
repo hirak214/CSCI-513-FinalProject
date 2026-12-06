@@ -73,8 +73,15 @@ Results (Dec 6, all produced by scripts; numbers in `results/*/summary.json`):
 - Fitted perception files are committed in `configs/perception/` (loaders fall back to them).
   Detector weights are not in git; share separately for rendered-frame runs.
 
-T_max fixed 2026-12-06 (Shubham; team informed, no objection): small 400 s, medium 900 s,
-large 3000 s.
+Team settings (agreed by email with Hirak Desai, 2026-12-06): T_max 240 / 710 / 2460 s (measured on
+Hirak's stack with the PLAN section 5 rule), held-out seeds 1001-1005, failure levels none / low (10%
+loss + 10 s blackout, no kill) / high (30% loss + 30 s blackout + one scout killed), separation spec 2 m
+(controllers keep 5 m). Configs on this branch now match. The team's 45-run evaluation matrix runs on
+Hirak's stack. Note: the held-out runs in `results/` on this branch were made earlier with provisional
+settings (seeds 1000-1004, T_max 400/900/3000, a kill at both fault levels); the perception numbers
+(geotag error, detection, timing) do not depend on those settings. Both detectors were scored once on
+the HERIDAL test split (this branch: YOLO11s/1024, AP50 0.751; Hirak's: YOLO11n/640, AP50 0.78); the
+team picks one on shared validation photos and reports both.
 
 ## Next steps
 

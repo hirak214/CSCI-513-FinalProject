@@ -24,7 +24,7 @@ MAP_SIZES_M = {               # (width x, height y) in metres; docs/PLAN.md sect
 
 # Seeds: tuning seeds may be looked at while tuning; held-out seeds only for reported numbers (TARGETS rule 3).
 TUNING_SEEDS = tuple(range(0, 20))
-HELDOUT_SEEDS = tuple(range(1000, 1050))
+HELDOUT_SEEDS = tuple(range(1000, 1050))   # team evaluation matrix uses 1001-1005
 
 
 @dataclass
@@ -114,7 +114,7 @@ class ScenarioConfig:
     n_nfz: int = 2
     t_max: float = 900.0               # coverage deadline T_max, fixed per map size before held-out runs
     duration_s: float = 1500.0         # hard stop
-    d_min: float = 5.0                 # minimum separation (m), spec (a)
+    d_min: float = 2.0                 # minimum separation spec (m), team value; controllers keep a 5 m margin
     match_radius_m: float = 5.0        # team decision 5
     crop_pool: str = "tuning"          # tuning | heldout  (which person-crop pool to composite)
     camera: CameraCfg = field(default_factory=CameraCfg)

@@ -1,8 +1,8 @@
-# Small map: 240 x 360 m, a quadrant (chosen by seed) of the medium window. T_max fixed 2026-12-06 before any held-out run (baseline reaches 95% coverage on tuning seeds at small 161-179 s, medium 506-529 s, large 1754-1888 s; T_max leaves room for losing a scout). Decided by Shubham Kulkarni, no team objection.
+# Small map: 240 x 360 m, a quadrant (chosen by seed) of the medium window. T_max: team value, measured by Hirak Desai on the team stack with the PLAN section 5 rule (1.1 x slowest no-fault tuning time), frozen 2026-12-06.
 name: small
 map_size: small
 n_victims: 8
 n_distractors: 8
 n_nfz: 1
-t_max: 400.0
+t_max: 240.0
 duration_s: 800.0

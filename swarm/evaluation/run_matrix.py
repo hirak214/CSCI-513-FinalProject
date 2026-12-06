@@ -1,14 +1,14 @@
 """Run a batch of missions in parallel and collect score.json rows into one CSV.
 
 Used for T-SIM-4 (the full evaluation matrix must finish in < 3 h on this machine) and for the held-out
-perception evaluation. Failure levels (fixed before any held-out run; kill time and loss drawn from the
-seed so every run is reproducible):
+perception evaluation. Failure levels are the team's (agreed with Hirak Desai, 2026-12-06); kill time and
+blackout start are drawn from the seed so every run is reproducible:
   none  no faults
-  low   one scout killed at U(0.2, 0.6) x T_max, packet loss 10%
-  high  one scout killed at U(0.2, 0.6) x T_max, packet loss 30%, coordinator blackout of 30 s at U(0.1, 0.5) x T_max
+  low   packet loss 10%, coordinator blackout of 10 s at U(0.1, 0.5) x T_max, no scout killed
+  high  packet loss 30%, coordinator blackout of 30 s at U(0.1, 0.5) x T_max, one scout killed at U(0.2, 0.6) x T_max
 
   python -m swarm.evaluation.run_matrix --sizes small medium large --levels none low high \
-      --seeds 1000-1004 --frames --workers 3 --out runs/matrix
+      --seeds 1001-1005 --frames --workers 3 --out runs/matrix
 """
 from __future__ import annotations
 
@@ -35,11 +35,12 @@ def fault_args(size: str, level: str, seed: int) -> list[str]:
     r = np.random.default_rng(np.random.SeedSequence([seed, 77, ["none", "low", "high"].index(level)]))
     kill = SCOUT_IDS[int(r.integers(3))]
     kt = float(r.uniform(0.2, 0.6) * cfg.t_max)
-    args = ["--kill", kill, "--kill-time", f"{kt:.1f}", "--set", f"faults.level={level}",
-            "--set", f"comms.p_loss={0.1 if level == 'low' else 0.3}"]
+    b0 = float(r.uniform(0.1, 0.5) * cfg.t_max)
+    blackout_s = 10.0 if level == "low" else 30.0
+    args = ["--set", f"faults.level={level}", "--set", f"comms.p_loss={0.1 if level == 'low' else 0.3}",
+            "--set", f"comms.blackouts=[[{b0:.1f},{b0 + blackout_s:.1f}]]"]
     if level == "high":
-        b0 = float(r.uniform(0.1, 0.5) * cfg.t_max)
-        args += ["--set", f"comms.blackouts=[[{b0:.1f},{b0 + 30:.1f}]]"]
+        args += ["--kill", kill, "--kill-time", f"{kt:.1f}"]
     return args
 
 
@@ -74,7 +75,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sizes", nargs="+", default=["small", "medium", "large"])
     ap.add_argument("--levels", nargs="+", default=["none", "low", "high"])
-    ap.add_argument("--seeds", default="1000-1004")
+    ap.add_argument("--seeds", default="1001-1005")
     ap.add_argument("--frames", action="store_true")
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--crop-pool", default="heldout")

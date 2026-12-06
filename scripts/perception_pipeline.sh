@@ -30,7 +30,7 @@ if [[ $step == all || $step == tuning ]]; then
   "$PY" -m swarm.evaluation.shortcut_test --config small --seed 2
 fi
 if [[ $step == all || $step == heldout ]]; then
-  "$PY" -m swarm.evaluation.run_matrix --sizes small medium large --levels none low high --seeds 1000-1004 --frames \
+  "$PY" -m swarm.evaluation.run_matrix --sizes small medium large --levels none low high --seeds 1001-1005 --frames \
       --workers 4 --crop-pool heldout --out runs/perception_heldout
 fi
 if [[ $step == all || $step == report ]]; then
