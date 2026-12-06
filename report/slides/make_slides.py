@@ -98,7 +98,8 @@ slide("A simulator built for hundreds of missions", "Simulation environment",
           "The ground is real aerial photography of farmland flooded by Cyclone Gabrielle in New Zealand. The "
           "scenario generator takes a map size, no-fly zones, obstacles, victims, distractors and a seed, and "
           "the same seed always gives a byte-identical trace, which is what lets us replay counterexamples. "
-          "Without rendering, all 45 evaluation missions take under two minutes, so falsification is cheap."))
+          f"Without rendering, all 45 evaluation missions take {simr.get('fast_matrix_45_runs_s', 'n/a')} seconds, "
+          "so falsification is cheap."))
 
 # 2 -------------------------------------------------------------------------------------------
 sc_b = short.get("B_distractors_only", {}).get("per_object_detection_rate")
@@ -121,28 +122,37 @@ slide("What a scout actually sees", "Camera + compositing",
           "shadow and blur and noise so pasted people aren't sharper than the ground. We also paste debris "
           "and clothing as distractors. That gives realistic false positives, and it lets us run a shortcut "
           "test: if the detector had learned 'pasted object' instead of 'person', distractors would be "
-          "detected as often as people. They aren't."))
+          f"detected as often as people. Measured on a tuning seed: distractors {f(sc_b)}, people {f(sc_c)}."))
 
 # 3 -------------------------------------------------------------------------------------------
+scout = per.get("scout_threshold", {}).get("conf")
+sweep = {r["thr"]: r for r in per.get("threshold_sweep", {}).get("summary", [])}
+reach = sweep.get(scout, {}).get("recall_ceiling")
+med = simh.get("T_PER_3_tag_err_median")
 slide("Vision-based person tagging", "Perception",
-      ["YOLO11 fine-tuned on HERIDAL (real SAR drone photos)",
-       f"Official test split, 101 photos, 337 people, evaluated once:",
+      ["YOLO11-s fine-tuned on HERIDAL (real SAR drone photos)",
+       f"Official test split ({test.get('images', 'n/a')} photos, {test.get('gt_boxes', 'n/a')} people), evaluated once:",
        f"  AP50 {f(test.get('ap50_voc_allpoint'))} (target ≥ 0.50)",
-       f"  precision {f(test.get('precision@' + str(thr.get('conf'))))}, recall {f(test.get('recall@' + str(thr.get('conf'))))} "
+       f"  precision {f(test.get('precision_at_thr'))}, recall {f(test.get('recall_at_thr'))} "
        f"at threshold {thr.get('conf', 'n/a')} chosen on validation",
-       "Pixel → ground with the scout's noisy pose + Jacobian covariance",
-       "One tag per look: Mahalanobis gate, Hungarian, Kalman; calibrated confidence",
-       f"Geotag error, held-out sim: median {f(simh.get('T_PER_3_tag_err_median'), 2, ' m')} (target ≤ 3 m)"],
-      image="results/perception/geotag_error.png", img_w=5.8,
-      caption="Geotag error on held-out seeds with consumer GNSS (2.1 m/axis) + AHRS noise",
+       f"Simulated people are smaller and softer: scouts use threshold {scout} (tuning seeds)",
+       f"  {f(reach)} of victims reach a true tag in one look",
+       "Pixel → ground with the scout's noisy pose + covariance; one calibrated tag per look",
+       f"Geotag error, held-out sim: median {f(med, 2, ' m')} (target ≤ 3 m)"],
+      image="results/perception/heridal_test_example.png", img_w=6.2,
+      caption=f"HERIDAL test photo: green = labelled person, red = detection >= {thr.get('conf', 'n/a')}",
       notes=(
           "For vision, we fine-tuned YOLO11 on HERIDAL, a real dataset of drone photos of people in "
-          "wilderness search and rescue. We split it by photo, chose the confidence threshold on validation, "
-          "and touched the official test set exactly once; the numbers on the left are that one evaluation. "
-          "Each detection is then projected to the ground through the camera model using the scout's own "
-          "noisy GPS and attitude, not the true pose, and we carry a covariance for it. A scout merges its "
-          "consecutive sightings of the same person into one tag with a calibrated confidence, which is what "
-          "the coordinator receives. On held-out simulation seeds the median tag error is under three metres."))
+          "wilderness search and rescue. We split it by photo, chose the model and threshold on validation, "
+          f"and touched the official test set exactly once: AP50 {f(test.get('ap50_voc_allpoint'))}, "
+          f"against a target of 0.5. "
+          "In our simulated frames the same detector finds people less often, because at our camera's "
+          "resolution people are smaller and the ground is softer than in its training photos. So, on tuning "
+          f"seeds only, we lowered the scouts' per-frame threshold to {scout}, and let each scout fuse several "
+          f"frames into one calibrated tag. Even so, {f(reach)} of victims get a true tag in one look, which "
+          "is why re-looks by the coordinator matter. "
+          "Each detection is projected to the ground using the scout's own noisy GPS and attitude, never the "
+          f"true pose. On held-out seeds the median tag error is {f(med, 2, ' metres')}."))
 
 # 4 -------------------------------------------------------------------------------------------
 slide("Interfaces and what we can guarantee", "Architecture",
