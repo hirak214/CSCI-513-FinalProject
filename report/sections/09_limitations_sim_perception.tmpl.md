@@ -24,12 +24,20 @@ official HERIDAL test split (8.x.1) and not on simulation.
 - The native ground resolution of HERIDAL crops is not published per image. We assume 2.2 cm/px
   [UNCERTAIN] and resample to the scene's resolution. A wrong value would make pasted people slightly
   too large or too small. Person length is drawn from 1.5–1.85 m and distractor length from 1.0–1.4 m.
-- The shortcut test (8.x.2) is evidence that the detector does not key on the blending. It does not
+- The shortcut test (8.x.3) is evidence that the detector does not key on the blending. It does not
   prove the composite is realistic.
 
-**Distractors are simple.** Distractors are high-contrast patches cut from HERIDAL backgrounds, such as
-debris, clothing and gear. They are not a model of the specific confusers in a flood, such as livestock,
-floating objects or people on roofs.
+**The detector is weaker on simulated frames than on real photos** (8.x.2). Simulated people are
+smaller in pixels than in the training data and sit on softer ground. A share of victims, mostly people
+in muted clothing, is never detected in a single look. This caps the victim recall any coordinator can
+reach with one pass. We chose not to drop hard-to-detect crops, because that would inflate every
+simulation result.
+
+**Distractors are simple.** Distractors are compact objects cut from HERIDAL backgrounds: shrubs, rocks,
+debris, fabric and gear. They are found automatically as blobs that stand out from their surroundings.
+They are not a model of the specific confusers in a flood, such as livestock, floating objects or people
+on roofs. HERIDAL does not label every person, so a few distractor crops may contain an unlabelled
+person; we did not check all of them by hand.
 
 **Flight and sensing models are simple.**
 - Each drone is a kinematic point mass with first-order velocity tracking, acceleration and speed

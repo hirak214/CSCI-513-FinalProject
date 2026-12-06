@@ -46,7 +46,44 @@ checkpoint: {{per:threshold.conf}} (validation F1 {{per:heridal_val.best_f1|.3f}
 Per-image visual samples, with ground truth in green and detections in red, are in
 `runs/detect_eval/test/vis/`.
 
-## 8.x.2 Does the detector see people, or pasted objects? (shortcut test)
+## 8.x.2 From real photos to simulated frames: a detection gap
+
+The same detector finds people far less often in simulated scout frames than in real HERIDAL photos. This
+is the main limit on what the swarm can find, so we measured it on **tuning** seeds before any held-out run.
+
+**Why.** At 40 m the scout camera resolves 3.8 cm per pixel, so a person is about 40 px long. HERIDAL
+photos resolve about 2.2 cm per pixel (an assumed value, see section 9), so people there are about 66 px.
+The LINZ ground is 10 cm imagery, upsampled and soft, and pasted people are blurred to match it. People
+in muted clothing were the ones never detected; people in bright clothing were found in most frames.
+
+**What we tried, on tuning seeds only** (`results/perception/appearance_sweep*.json`,
+`threshold_sweep_*.json`):
+- **Larger inference size and a sharper composite.** Upsampling frames at inference made no difference.
+  Removing the blur raised per-frame detection only slightly.
+- **A 1920 x 1440 camera with the same field of view.** It raised per-frame detection, but also raised
+  background false alarms on the upsampled LINZ ground: many more false tags for the same share of
+  victims reached (`threshold_sweep_cam1920.json`). We kept the 1280 x 960 camera.
+- **Switching off colour blending.** No gain.
+- **A lower per-frame threshold on the scouts.** This mattered most. Scouts fuse several frames into one
+  tag and calibrate its confidence, so their per-frame threshold need not equal the HERIDAL one.
+
+Mission-level effect of the scout threshold on {{per:threshold_sweep.summary.0.runs}} small tuning
+missions (victims that get at least one true tag, and false tags per mission):
+
+| Scout threshold | Victims reaching a true tag | True tags / mission | False tags / mission |
+|---|---|---|---|
+| {{per:threshold_sweep.summary.0.thr}} | {{per:threshold_sweep.summary.0.recall_ceiling|.3f}} | {{per:threshold_sweep.summary.0.true_tags_per_run|.1f}} | {{per:threshold_sweep.summary.0.false_tags_per_run|.1f}} |
+| {{per:threshold_sweep.summary.1.thr}} | {{per:threshold_sweep.summary.1.recall_ceiling|.3f}} | {{per:threshold_sweep.summary.1.true_tags_per_run|.1f}} | {{per:threshold_sweep.summary.1.false_tags_per_run|.1f}} |
+| {{per:threshold_sweep.summary.2.thr}} (HERIDAL val) | {{per:threshold_sweep.summary.2.recall_ceiling|.3f}} | {{per:threshold_sweep.summary.2.true_tags_per_run|.1f}} | {{per:threshold_sweep.summary.2.false_tags_per_run|.1f}} |
+
+We set the scout threshold to **{{per:scout_threshold.conf}}**. The HERIDAL threshold
+({{per:threshold.conf}}) stays the operating point we report for T-PER-2.
+
+**What this means for the swarm.** With one look per area, the victims missing from the table's second
+column never produce a detection. Re-looks by other scouts or from other directions are the only way to recover them. Victim
+recall in section 8 should be read with that ceiling in mind.
+
+## 8.x.3 Does the detector see people, or pasted objects? (shortcut test)
 
 Pasting real people into real imagery has a known risk: the detector may learn "something was pasted
 here" instead of "this is a person". We tested this on a tuning seed with three renders of the same
@@ -65,7 +102,7 @@ All three use the same blending.
 
 Verdict (decided before running: pass if B < half of C): **{{per:shortcut.verdict}}**.
 
-## 8.x.3 Geotag accuracy in simulation (T-PER-3)
+## 8.x.4 Geotag accuracy in simulation (T-PER-3)
 
 **Setup.** We ran {{per:sim_heldout.runs}} missions on held-out seeds ({{per:sim_heldout.seeds}}) across
 small, medium and large maps, with these settings:
@@ -75,7 +112,7 @@ small, medium and large maps, with these settings:
 
 A tag is scored against the true victim it was built from: the majority ground-truth person under its
 detections. Tags built mostly from distractors or clutter are false tags, not geotag errors. They are
-counted in 8.x.4.
+counted in 8.x.5.
 
 | Quantity (simulation) | Median | 90th percentile | n |
 |---|---|---|---|
@@ -91,7 +128,7 @@ tags across scouts and across looks (the coordinator's job, section 5) averages 
 
 ![Figure 8.x: geotag error](../../results/perception/geotag_error.png)
 
-## 8.x.4 Detection and confidence inside the simulator
+## 8.x.5 Detection and confidence inside the simulator
 
 - **Per-frame detection** over all held-out perception runs (simulation): pooled precision
   {{per:sim_heldout.frame_precision_pooled|.3f}}, mean per-run recall
