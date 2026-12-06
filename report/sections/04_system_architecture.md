@@ -133,7 +133,7 @@ Two signals are logged so that sampling cannot hide a violation:
 | Mode | Measured speed | Use |
 |---|---|---|
 | Fast (`--no-frames`) | the full 45-mission matrix in 111 s on 8 workers | falsification |
-| Rendered + detector | {{TSIM4}} | perception evaluation |
+| Rendered + detector | the full 45-mission matrix in [[MISSING sim:frames_matrix_45_runs_min]] min on [[MISSING sim:frames_matrix.workers]] workers (T-SIM-4: < 180 min, [[MISSING sim:T_SIM_4_pass]]) | perception evaluation |
 
 In fast mode the image and detector are replaced by a detection sensor model *measured* from the real
 detector on tuning seeds (team decision 6; section 4.2). All perception numbers in this report come

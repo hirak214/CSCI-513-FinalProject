@@ -24,6 +24,8 @@ def main():
     ap.add_argument("--name", default="heridal_y11s_t1024")
     ap.add_argument("--seed", type=int, default=7)
     a = ap.parse_args()
+    import time
+    t0 = time.time()
     from ultralytics import YOLO
     model = YOLO(a.model)
     model.train(data=a.data, imgsz=a.imgsz, epochs=a.epochs, patience=a.patience, batch=a.batch, device=0,
@@ -36,6 +38,17 @@ def main():
         dst.mkdir(parents=True, exist_ok=True)
         shutil.copy2(best, dst / f"{a.name}_best.pt")
         print("copied", best, "->", dst / f"{a.name}_best.pt")
+        import csv
+        import json
+        import torch
+        rows = list(csv.DictReader(open(REPO / "runs" / "detect" / a.name / "results.csv")))
+        rows = [{k.strip(): v for k, v in r.items()} for r in rows]
+        b = max(rows, key=lambda r: 0.1 * float(r["metrics/mAP50(B)"]) + 0.9 * float(r["metrics/mAP50-95(B)"]))
+        (dst / "train_summary.json").write_text(json.dumps(dict(
+            name=a.name, base_model=a.model, imgsz=a.imgsz, epochs_requested=a.epochs, epochs_run=len(rows),
+            best_epoch=int(float(b["epoch"])), val_tile_mAP50=float(b["metrics/mAP50(B)"]),
+            val_tile_mAP50_95=float(b["metrics/mAP50-95(B)"]), wall_h=round((time.time() - t0) / 3600, 2),
+            gpu=torch.cuda.get_device_name(0)), indent=2))
 
 
 if __name__ == "__main__":

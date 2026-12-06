@@ -31,17 +31,18 @@ def errors(run: Path):
     targets = {t["id"]: t for t in meta["scenario"]["victims"] + meta["scenario"]["distractors"]}
     gt = {g["frame_id"]: g["gt"] for g in map(json.loads, open(run / "gt_frames.jsonl"))}
     tags = {t["tag_id"]: t for t in map(json.loads, open(run / "tags.jsonl"))}
-    tag_err, det_err = [], []
+    tag_err, det_err, cal = [], [], []
     for tid, refs in meta["tag_refs"].items():
         ids = []
         for fid, u, v in refs:
             g = next((g for g in gt.get(fid, []) if _inside((u, v), g["bbox"])), None)
             ids.append(None if g is None else g["id"])
         vals = [i for i in ids if i is not None]
-        if not vals:
-            continue
-        top = max(set(vals), key=lambda i: (vals.count(i), -i))
-        if vals.count(top) < 0.5 * len(ids) or not targets[top]["is_person"]:
+        top = max(set(vals), key=lambda i: (vals.count(i), -i)) if vals else None
+        real = top is not None and vals.count(top) >= 0.5 * len(ids) and targets[top]["is_person"]
+        if tid in tags:
+            cal.append((tags[tid]["confidence"], int(real)))
+        if not real:
             continue
         t = tags[tid]
         tag_err.append(float(np.hypot(t["est_x"] - targets[top]["x"], t["est_y"] - targets[top]["y"])))
@@ -50,7 +51,7 @@ def errors(run: Path):
         if g is not None:
             tv = targets[g["id"]]
             det_err.append(float(np.hypot(dl["est"][0] - tv["x"], dl["est"][1] - tv["y"])))
-    return meta, tag_err, det_err
+    return meta, tag_err, det_err, cal
 
 
 def main():
@@ -60,10 +61,21 @@ def main():
         f = REPO / "runs" / "detect_eval" / split / "metrics.json"
         if f.exists():
             summary[f"heridal_{split}"] = json.loads(f.read_text())
+    for key, f in (("threshold", "data/models/threshold.json"), ("sensor_model", "data/sensor_model.json"),
+                   ("calibration", "data/calibration.json"), ("shortcut", "results/perception/shortcut_test.json"),
+                   ("training", "data/models/train_summary.json")):
+        if (REPO / f).exists():
+            summary[key] = json.loads((REPO / f).read_text())
+    t = summary.get("heridal_test", {})
+    if "threshold" in summary and t:
+        c = summary["threshold"]["conf"]
+        t["precision_at_thr"], t["recall_at_thr"] = t.get(f"precision@{c}"), t.get(f"recall@{c}")
+        t["T_PER_2_pass"] = bool(t["ap50_voc_allpoint"] >= 0.5)
     runs = sorted(p.parent for p in (REPO / "runs" / "perception_heldout").glob("*/meta.json"))
-    all_tag, all_det, per_run = [], [], []
+    all_tag, all_det, all_cal, per_run = [], [], [], []
     for r in runs:
-        meta, te, de = errors(r)
+        meta, te, de, ce = errors(r)
+        all_cal += ce
         assert meta["seed"] >= 1000 and meta["crop_pool"] == "heldout" and meta["detector"] == "yolo", r
         sc = json.loads((r / "score.json").read_text())
         all_tag += te
@@ -87,6 +99,19 @@ def main():
             frame_precision_pooled=tp / max(tp + fp, 1),
             frame_recall_mean=float(np.mean([p["frame_recall"] for p in per_run])),
             per_run=per_run)
+        c, yv = np.array([x[0] for x in all_cal]), np.array([x[1] for x in all_cal])
+        edges = np.linspace(0, 1, 6)
+        bins = []
+        for lo, hi in zip(edges[:-1], edges[1:]):
+            m = (c >= lo) & ((c < hi) if hi < 1 else (c <= hi))
+            if m.any():
+                bins.append(dict(lo=round(lo, 1), hi=round(hi, 1), n=int(m.sum()), mean_conf=float(c[m].mean()),
+                                 frac_real=float(yv[m].mean())))
+        summary["sim_heldout"]["calibration"] = dict(
+            n_tags=int(len(c)), real_frac=float(yv.mean()), brier=float(np.mean((c - yv) ** 2)),
+            brier_base_rate=float(np.mean((yv.mean() - yv) ** 2)),
+            ece=float(sum(b["n"] * abs(b["mean_conf"] - b["frac_real"]) for b in bins) / max(len(c), 1)),
+            conf_in_unit_interval=bool(((c >= 0) & (c <= 1)).all()), bins=bins)
         fig, ax = plt.subplots(figsize=(6, 3.4), dpi=160)
         bins = np.linspace(0, 10, 41)
         ax.hist(all_det, bins=bins, alpha=0.55, label=f"single detection (n={len(all_det)})", color="#90a4ae", density=True)
