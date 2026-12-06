@@ -8,9 +8,9 @@ ZIP="$1"
 RAW=data/heridal_raw
 if [ ! -d "$RAW" ]; then
   mkdir -p "$RAW"
-  "$PY" -I -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$ZIP" "$RAW"
+  "$PY" -I -c "import zipfile,sys; z=zipfile.ZipFile(sys.argv[1]); z.extractall(sys.argv[2], [n for n in z.namelist() if not n.startswith('__MACOSX')])" "$ZIP" "$RAW"
 fi
-VOC=$(dirname "$(find "$RAW" -type d -name Annotations | head -1)")
+VOC=$(dirname "$(find "$RAW" -type d -name Annotations -not -path "*__MACOSX*" | head -1)")
 echo "VOC root: $VOC"
 "$PY" -I training/heridal_prep.py convert --voc "$VOC" --out data/heridal_yolo --seed 7
 "$PY" -I training/heridal_prep.py tile --split-dir data/heridal_yolo/train --out data/heridal_tiles1024/train &
