@@ -36,8 +36,8 @@ def make_overview(run_dir: str | Path, out: str | Path | None = None, t_cut: flo
         cfg = ScenarioConfig()
         cfg = _merge(cfg, {k: v for k, v in meta["config"].items() if not isinstance(v, dict)})
         o = load_ortho(cfg)
-        step = max(1, int(o.img.shape[1] / 1600))
-        ax.imshow(o.img[::step, ::step, ::-1], extent=[0, W, 0, H], origin="upper", alpha=0.85)
+        step = max(1, int(round(W / o.gsd / 1600)))
+        ax.imshow(o.map_view(step)[..., ::-1], extent=[0, W, 0, H], origin="upper", alpha=0.85)
     except Exception as e:  # imagery not available: plain background
         ax.set_facecolor("#dee2e6")
     for poly in scn["nfz_polys"]:

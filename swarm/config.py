@@ -103,7 +103,8 @@ class ScenarioConfig:
     name: str = "medium"
     map_size: str = "medium"
     seed: int = 0
-    ortho_tiles: list = field(default_factory=lambda: ["data/linz/BJ39_1000_3512.tiff"])
+    ortho_tiles: list = field(default_factory=lambda: ["data/linz/BJ39_1000_3512.tiff", "data/linz/BJ39_1000_3513.tiff",
+                                                      "data/linz/BJ39_1000_3412.tiff", "data/linz/BJ39_1000_3413.tiff"])
     ortho_gsd_m: float = 0.1
     cell_m: float = 4.0                # coverage grid cell
     n_victims: int = 12

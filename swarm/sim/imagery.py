@@ -61,44 +61,59 @@ def build_mosaic(tiles: list[str]) -> tuple[np.ndarray, float]:
 
 @dataclass
 class Ortho:
-    img: np.ndarray       # BGR uint8, row 0 = north edge of the map
+    img: np.ndarray       # BGR uint8 mosaic (may extend beyond the map), row 0 = north edge of the mosaic
     gsd: float            # m/px
-    width_m: float
+    width_m: float        # map size
     height_m: float
+    c0: int = 0           # mosaic pixel column of the map's west edge
+    r0: int = 0           # mosaic pixel row of the map's north edge
 
     @property
     def A(self) -> np.ndarray:
-        """World (x east, y north, 1) -> ortho pixel (col, row, 1)."""
+        """World (x east, y north, 1) -> mosaic pixel (col, row, 1)."""
         g = self.gsd
-        return np.array([[1 / g, 0, 0], [0, -1 / g, self.height_m / g], [0, 0, 1]])
+        return np.array([[1 / g, 0, self.c0], [0, -1 / g, self.r0 + self.height_m / g], [0, 0, 1]])
 
     def valid(self, x: float, y: float) -> bool:
-        c, r = int(x / self.gsd), int((self.height_m - y) / self.gsd)
+        c, r = self.c0 + int(x / self.gsd), self.r0 + int((self.height_m - y) / self.gsd)
         if not (0 <= r < self.img.shape[0] and 0 <= c < self.img.shape[1]):
             return False
-        return bool(self.img[r, c].any())
+        return bool(np.asarray(self.img[r, c]).any())
+
+    def map_view(self, step: int = 1) -> np.ndarray:
+        h, w = int(round(self.height_m / self.gsd)), int(round(self.width_m / self.gsd))
+        return np.asarray(self.img[self.r0:self.r0 + h:step, self.c0:self.c0 + w:step])
 
 
 def load_ortho(cfg: ScenarioConfig) -> Ortho:
+    """The map is a window of the 2 x 2 tile mosaic (see below). Outside the mosaic the camera sees mirrored
+    imagery (only possible at the edges of the large map)."""
     W, H = MAP_SIZES_M[cfg.map_size]
     CACHE.mkdir(parents=True, exist_ok=True)
     key = "_".join(Path(t).stem for t in cfg.ortho_tiles)
     cache = CACHE / f"mosaic_{key}.npy"
-    if cache.exists():
-        mosaic = np.load(cache, mmap_mode="r")
-        gsd = cfg.ortho_gsd_m
-    else:
-        mosaic, gsd = build_mosaic(cfg.ortho_tiles)
+    if not cache.exists():
+        mosaic, _ = build_mosaic(cfg.ortho_tiles)
         np.save(cache, mosaic)
+        del mosaic
+    mosaic = np.load(cache, mmap_mode="r")
+    gsd = cfg.ortho_gsd_m
     w_px, h_px = int(round(W / gsd)), int(round(H / gsd))
     if w_px > mosaic.shape[1] or h_px > mosaic.shape[0]:
         raise ValueError(f"map {cfg.map_size} ({W}x{H} m) is larger than the mosaic of {cfg.ortho_tiles}")
-    # small maps take one of the four sub-windows of the tile, chosen by seed (deterministic)
-    q = cfg.seed % 4
-    c0 = 0 if q % 2 == 0 else mosaic.shape[1] - w_px
-    r0 = 0 if q < 2 else mosaic.shape[0] - h_px
-    img = np.ascontiguousarray(mosaic[r0:r0 + h_px, c0:c0 + w_px])
-    return Ortho(img=img, gsd=gsd, width_m=W, height_m=H)
+    # medium = a tile-sized window centred in the 2 x 2 mosaic, small = one quadrant of it (by seed), large =
+    # the whole mosaic; small and medium maps therefore have real imagery on every side
+    mh, mw = int(round(MAP_SIZES_M["medium"][1] / gsd)), int(round(MAP_SIZES_M["medium"][0] / gsd))
+    mc0, mr0 = max(0, (mosaic.shape[1] - mw) // 2), max(0, (mosaic.shape[0] - mh) // 2)
+    if cfg.map_size == "small":
+        q = cfg.seed % 4
+        c0 = mc0 + (0 if q % 2 == 0 else w_px)
+        r0 = mr0 + (h_px if q < 2 else 0)
+    elif cfg.map_size == "medium":
+        c0, r0 = mc0, mr0
+    else:
+        c0, r0 = 0, 0
+    return Ortho(img=mosaic, gsd=gsd, width_m=W, height_m=H, c0=int(c0), r0=int(r0))
 
 
 @dataclass

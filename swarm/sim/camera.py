@@ -89,7 +89,7 @@ class CameraRenderer:
         H = ground_homography(self.K, pos, R_wc, ground_z)
         M = self.ortho.A @ np.linalg.inv(H)            # image px -> ortho px
         img = cv2.warpPerspective(self.ortho.img, M, (w, h), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP,
-                                  borderMode=cv2.BORDER_CONSTANT)
+                                  borderMode=cv2.BORDER_REFLECT)
         gsd_cam = self.intr.gsd(max(pos[2] - ground_z, 1.0))
         blur_factor = self.app.blur_match_gsd_m / gsd_cam
         sun = np.radians(self.app.sun_azimuth_deg)
