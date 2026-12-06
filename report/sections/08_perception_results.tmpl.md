@@ -16,14 +16,20 @@ The official test split of 101 photos is untouched. It was evaluated **once**, a
 confidence threshold were fixed.
 
 **Training.** We fine-tuned YOLO11-s [ref] from COCO weights on 1024 px training tiles (20% overlap, 25%
-of empty tiles kept), with full rotation and both flips. It trained for {{per:training.epochs_run}}
-epochs on one {{per:training.gpu}} ({{per:training.wall_h|.1f}} h). The best epoch
-({{per:training.best_epoch}}) reached a tile-level validation mAP50 of
-{{per:training.val_tile_mAP50|.3f}}.
+of empty tiles kept), with full rotation and both flips, on one {{per:training.gpu}}. Training ran in two
+stages:
+- **Stage 1**: {{per:training.stage1.epochs}} epochs. The optimizer chosen automatically (AdamW, learning
+  rate 0.002) made validation scores swing widely, and early stopping ended the stage.
+- **Stage 2**: {{per:training.stage2.epochs}} epochs from the best stage-1 checkpoint, with AdamW at
+  learning rate 0.0005 on a cosine decay and mosaic augmentation switched off for the last 8 epochs.
+
+In total this took {{per:training.total_epochs}} epochs and {{per:training.total_hours|.1f}} GPU hours.
+Three checkpoints were candidates: stage-1 best, stage-2 best and stage-2 last. We kept the one with the
+highest AP50 on the full **validation** photos (`data/models/selected.json`).
 
 **Inference and threshold.** Each full photo is run as 1024 px slices with 20% overlap (SAHI [ref]),
-merged by NMS. The operating threshold is the one that maximises F1 on the *validation* photos:
-{{per:threshold.conf}} (validation F1 {{per:heridal_val.best_f1|.3f}}).
+merged by NMS. The operating threshold is the one that maximises F1 on the *validation* photos, for the selected
+checkpoint: {{per:threshold.conf}} (validation F1 {{per:heridal_val.best_f1|.3f}}).
 
 **Result on the official test split** ({{per:heridal_test.images}} photos,
 {{per:heridal_test.gt_boxes}} people):

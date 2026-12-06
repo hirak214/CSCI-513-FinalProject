@@ -54,6 +54,36 @@ def errors(run: Path):
     return meta, tag_err, det_err, cal
 
 
+def training_summary() -> dict:
+    """Both training stages from Ultralytics results.csv (time column restarts after a resume)."""
+    import csv
+    out = {}
+    for stage, name in (("stage1", "heridal_y11s_t1024"), ("stage2", "heridal_y11s_t1024_s2")):
+        f = REPO / "runs" / "detect" / name / "results.csv"
+        if not f.exists():
+            continue
+        rows = [{k.strip(): float(v) for k, v in r.items()} for r in csv.DictReader(open(f))]
+        secs, prev = 0.0, 0.0
+        for r in rows:
+            secs += r["time"] - prev if r["time"] >= prev else r["time"]
+            prev = r["time"]
+        best = max(rows, key=lambda r: r["metrics/mAP50(B)"])
+        out[stage] = dict(epochs=len(rows), hours=round(secs / 3600, 2), best_tile_mAP50=best["metrics/mAP50(B)"],
+                          best_tile_mAP50_epoch=int(best["epoch"]))
+        sj = REPO / "data" / "models" / f"{name}_summary.json"
+        if sj.exists():
+            out[stage].update(json.loads(sj.read_text()))
+    if out:
+        out["total_epochs"] = sum(v["epochs"] for v in out.values() if isinstance(v, dict))
+        out["total_hours"] = round(sum(v["hours"] for v in out.values() if isinstance(v, dict)), 2)
+    try:
+        import torch
+        out["gpu"] = torch.cuda.get_device_name(0)
+    except Exception:
+        pass
+    return out
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     summary: dict = {}
@@ -63,9 +93,10 @@ def main():
             summary[f"heridal_{split}"] = json.loads(f.read_text())
     for key, f in (("threshold", "data/models/threshold.json"), ("sensor_model", "data/sensor_model.json"),
                    ("calibration", "data/calibration.json"), ("shortcut", "results/perception/shortcut_test.json"),
-                   ("training", "data/models/train_summary.json")):
+                   ("selection", "data/models/selected.json")):
         if (REPO / f).exists():
             summary[key] = json.loads((REPO / f).read_text())
+    summary["training"] = training_summary()
     t = summary.get("heridal_test", {})
     if "threshold" in summary and t:
         c = summary["threshold"]["conf"]

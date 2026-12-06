@@ -14,17 +14,14 @@ W=data/models/heridal_y11s_t1024_best.pt
 step=${1:-all}
 
 if [[ $step == all || $step == val ]]; then
-  "$PY" training/eval_person.py --weights $W --images data/heridal_yolo/val/images --labels data/heridal_yolo/val/labels \
-      --out runs/detect_eval/val --mode sahi --slice 1024 --overlap 0.2 --device cuda:0 --vis 6
-  "$PY" -c "import json; m=json.load(open('runs/detect_eval/val/metrics.json')); c=round(m['best_f1_conf'],3); \
-json.dump(dict(conf=c, source='best F1 on HERIDAL validation photos', val_best_f1=m['best_f1']), open('data/models/threshold.json','w'), indent=2); print('threshold', c)"
+  "$PY" training/select_model.py --candidates data/models/stage1_best_e4.pt       runs/detect/heridal_y11s_t1024_s2/weights/best.pt runs/detect/heridal_y11s_t1024_s2/weights/last.pt
 fi
 if [[ $step == all || $step == test ]]; then
   [ -f runs/detect_eval/test/metrics.json ] && { echo "test split already evaluated once; refusing to rerun"; exit 1; }
   C=$("$PY" -c "import json; print(json.load(open('data/models/threshold.json'))['conf'])")
   TEST=data/heridal_yolo/test
   "$PY" training/eval_person.py --weights $W --images $TEST/images --labels $TEST/labels --out runs/detect_eval/test \
-      --mode sahi --slice 1024 --overlap 0.2 --device cuda:0 --conf-report "$C" --vis 101
+      --mode sahi --slice 1024 --overlap 0.2 --imgsz 1024 --device cuda:0 --conf-report "$C" --vis 101
 fi
 if [[ $step == all || $step == tuning ]]; then
   "$PY" -m swarm.evaluation.run_matrix --sizes small medium --levels none --seeds 0-4 --frames --workers 4 \
