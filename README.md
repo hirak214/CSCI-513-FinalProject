@@ -83,7 +83,7 @@ make figures    # report and slide figures -> results/figures/
 | `docs/STATE.md` | Running status and open items |
 | `docs/report/`, `docs/slides/` | Report draft and slide deck (with their build scripts) |
 | `docs/explainer/` | One-page project explainer |
-| `docs/media/` | Index of presentation screenshots (images regenerate with `scripts/media_collector.py`) |
+| `docs/media/` | Presentation screenshots, one folder per topic; gallery with captions in `docs/media/index.md` (videos not in git) |
 | `docs/BUILD_PLAN.md`, `docs/PLAN.md`, `docs/HANDOFF.md` | Build plan, detailed plan and team decisions, setup |
 | `docs/research/` | Research notes behind each decision, and `references.bib` |
 | `spikes/` | Prototype code from the research phase (reference only) |

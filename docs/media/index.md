@@ -1,6 +1,6 @@
 # Presentation media
 
-Collected automatically by `scripts/media_collector.py` (204 items, last update 2026-12-06T19:06:40-08:00).
+Collected automatically by `scripts/media_collector.py` (205 items, last update 2026-12-07T09:00:21-08:00).
 Each item lists its source file and the numbers read from it. Simulation results are labelled.
 Binaries are git-ignored: regenerate with `python scripts/media_collector.py collect`.
 
@@ -17,7 +17,7 @@ Binaries are git-ignored: regenerate with `python scripts/media_collector.py col
 | [results](#results) | 2 |
 | [figures](#figures) | 14 |
 | [demo](#demo) | 18 |
-| [dashboard](#dashboard) | 4 |
+| [dashboard](#dashboard) | 5 |
 | [slides](#slides) | 32 |
 
 ## training-progress
@@ -883,6 +883,11 @@ Binaries are git-ignored: regenerate with `python scripts/media_collector.py col
 [open video](demo/20261205-210537_demo.mp4)
 
 ## dashboard
+
+**Run dashboard screenshot (self-test on synthetic data, not a reportable result)**  
+2026-12-06T19:16:42-08:00 · source `/var/folders/25/rcr_9c89017192n8l6_mz1hh0000gn/T/tmpwcgfm56b/dashboard.png`
+
+<img src="dashboard/20261206-191642_dashboard.png" width="420">
 
 **Run dashboard screenshot (self-test on synthetic data, not a reportable result)**  
 2026-12-06T15:16:32-08:00 · source `/var/folders/25/rcr_9c89017192n8l6_mz1hh0000gn/T/tmpqergt8_y/dashboard.png`
