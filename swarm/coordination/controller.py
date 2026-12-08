@@ -123,7 +123,7 @@ class CoordinatorController:
         ev += hb_ev
         for s in failed:
             ev.append(Event(t=t, type="scout_declared_failed", actor="c", details={"scout": s, "declared_by": "hb_timeout"}))
-        if failed or self._rejoined:
+        if (failed or self._rejoined) and self.p.replan_on_failure:
             ev += self._replan(t, reason="failure" if failed else "rejoin", failed=failed)
         self._rejoined = []
         ev += self._confirm_bookkeeping(t)
@@ -270,6 +270,8 @@ class CoordinatorController:
         """Idle rebalancing with the same global strategy: when an alive scout has finished its search
         task while reachable cells are still uncovered in the coordinator's map, replan the remainder.
         Triggered if the remainder is >= rebalance_min_cells, or if every alive scout is idle."""
+        if not self.p.rebalance:
+            return []
         alive = self.hb.alive()
         if not alive or self.n_mopup >= self.p.max_rebalances or t - self.last_replan_t < self.p.rebalance_period_s:
             return []

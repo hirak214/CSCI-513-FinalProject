@@ -1,0 +1,7 @@
+{
+ "figure": "results\\ablation\\ablation_paired_high.png",
+ "source_csv": "results\\ablation\\ablation.csv",
+ "csv_sha256": "ee7715524f53f80f32da2c7b4569df12de8fcfdec959a2b6aa8ed9c9d6aaca48",
+ "generator": "swarm.experiments.ablation",
+ "created_utc": "2026-12-07T06:12:53+00:00"
+}

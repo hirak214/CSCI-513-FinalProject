@@ -307,7 +307,7 @@ def run_mission(cfg: ScenarioConfig, opts: SimOptions, perception: str = "none",
                 det_mode: str = "tiled", score_thr: float | None = None, det_threads: int = 4,
                 controller: str | None = None, score: bool = True, confidence_model=None,
                 tap: TruthTap | None = None, sensor_params=None, sigma_px: float | None = None,
-                fitted: FittedPerception | None = None):
+                fitted: FittedPerception | None = None, coord_overrides: dict | None = None):
     """Run one mission with perception wired into the coordination controller.
 
     perception: "none" | "onnx" | "sensor". Returns (RunResult, controller or None, score dict or None).
@@ -342,13 +342,13 @@ def run_mission(cfg: ScenarioConfig, opts: SimOptions, perception: str = "none",
                 print(f"[swarm.sim.run] WARNING: {n}", file=sys.stderr)
         perc = sa.onnx_perception(model, confidence_model=confidence_model, mode=det_mode, score_threshold=score_thr,
                                   num_threads=det_threads, log=log, sigma_px=sigma_px)
-        opts.controller_factory = sa.make_factory(perc, log=log, holder=holder)
+        opts.controller_factory = sa.make_factory(perc, log=log, holder=holder, coord_overrides=coord_overrides)
         res = run_scenario(cfg, opts)
     elif perception == "sensor":
         tap = tap or TruthTap()
         perc = sa.sensor_perception(tap.oracle, params=sensor_params, confidence_model=confidence_model, log=log,
                                     sigma_px=sigma_px)
-        opts.controller_factory = sa.make_factory(perc, log=log, holder=holder)
+        opts.controller_factory = sa.make_factory(perc, log=log, holder=holder, coord_overrides=coord_overrides)
         with tap:
             res = run_scenario(cfg, opts)
     else:
@@ -371,9 +371,12 @@ def run_mission(cfg: ScenarioConfig, opts: SimOptions, perception: str = "none",
     return res, ctrl, sc
 
 
-def _config_run(cfg: ScenarioConfig, out_dir, perception: str) -> Path:
+def _config_run(cfg: ScenarioConfig, out_dir, perception: str, *, coord_overrides: dict | None = None,
+                t_end_s: float | None = None) -> Path:
     """Shared body of the runner entries: settings from [perception] + swarm/experiments/fitted (guarded by
-    fitted_from_config), env overrides SWARM_MODEL / SWARM_DET_MODE / SWARM_SCORE_THR / SWARM_DET_THREADS."""
+    fitted_from_config), env overrides SWARM_MODEL / SWARM_DET_MODE / SWARM_SCORE_THR / SWARM_DET_THREADS.
+    coord_overrides / t_end_s are used only by swarm.experiments.ablation (CoordParams switches; stop the mission
+    at exactly t_end_s so every variant is scored at the same time)."""
     st = perception_settings(FittedPerception(settings=_perception_section()))
     model = (st["model"] or DEFAULT_MODEL) if perception == "onnx" else None
     fp = fitted_from_config(model_used=model)
@@ -382,11 +385,14 @@ def _config_run(cfg: ScenarioConfig, out_dir, perception: str) -> Path:
     opts = SimOptions(out_dir=str(out_dir), quiet=True, save_frames=0)
     if st["sprite_mode"]:
         opts.sprite_mode = st["sprite_mode"]
+    if t_end_s is not None:
+        opts.t_end_s = float(t_end_s)
     if perception == "onnx":
         kw = {k: st[k] for k in ("det_mode", "score_thr", "det_threads") if k in st}
-        run_mission(cfg, opts, perception="onnx", model=model, fitted=fp, **kw)
+        run_mission(cfg, opts, perception="onnx", model=model, fitted=fp, coord_overrides=coord_overrides, **kw)
     else:
-        run_mission(dataclasses.replace(cfg, frames=False), opts, perception="sensor", fitted=fp)
+        run_mission(dataclasses.replace(cfg, frames=False), opts, perception="sensor", fitted=fp,
+                    coord_overrides=coord_overrides)
     return Path(out_dir) / "trace.csv"
 
 

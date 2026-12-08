@@ -279,11 +279,16 @@ def make_controller(pub) -> SimController:
 
 
 def make_factory(perception: Optional[PerceptionFactory] = None, log: Optional[IntegrationLog] = None,
-                 params: Optional[CoordParams] = None, holder: Optional[dict] = None):
+                 params: Optional[CoordParams] = None, holder: Optional[dict] = None,
+                 coord_overrides: Optional[dict] = None):
     """Engine factory with perception and logging wired. The built controller is stored in holder["controller"]
-    so the caller can write the logs after the run."""
+    so the caller can write the logs after the run. coord_overrides (used only by the coordination ablation)
+    replaces CoordParams fields on top of CoordParams.from_scenario(pub.cfg) when params is not given."""
     def factory(pub):
-        c = SimController(pub, params=params, perception=perception, log=log)
+        p = params
+        if p is None and coord_overrides:
+            p = CoordParams.from_scenario(pub.cfg, **coord_overrides)
+        c = SimController(pub, params=p, perception=perception, log=log)
         if holder is not None:
             holder["controller"] = c
         return c

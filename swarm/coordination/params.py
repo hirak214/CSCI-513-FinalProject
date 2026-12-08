@@ -113,6 +113,12 @@ class CoordParams:
     rebalance_period_s: float = 20.0
     rebalance_gain: float = 0.8     # TUNE. adopt an idle rebalance only if est. makespan < gain x current remaining
     max_rebalances: int = 10
+    # ---- ablation switches (swarm/experiments/ablation.py). The defaults are the evaluated controller; only the
+    # coordination ablation sets them to False. Not tuning parameters.
+    replan_on_failure: bool = True  # False: a heartbeat-declared failure (or a rejoin) never triggers a replan, so
+                                    # the failed scout keeps its search task and its cells stay orphaned
+    rebalance: bool = True          # False: no idle rebalancing (_mop_up); with replan_on_failure=False this is a
+                                    # static partition that is never changed after takeoff
 
     @property
     def r_safe_m(self) -> float:
