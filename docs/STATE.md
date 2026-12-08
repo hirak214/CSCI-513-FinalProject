@@ -63,7 +63,7 @@ Not done yet: perception not wired into sim missions (no victims scored in the s
 ## Next steps
 
 Streams S1-S10 and their done checks: `docs/FINAL_PLAN.md`, run `.venv/bin/python scripts/verify_plan.py`.
-Presentation media is collected every 10 min into `docs/media/` (gallery `docs/media/index.md`, captions + source + numbers per item; binaries git-ignored, rebuild with `python scripts/media_collector.py collect`). Training timelapse: `python scripts/media_collector.py timelapse`.
+Presentation media is collected every 10 min into `docs/media/` (gallery `docs/media/index.md`, captions + source + numbers per item; screenshots committed, videos git-ignored; rebuild with `python scripts/media_collector.py collect`). Training timelapse: `python scripts/media_collector.py timelapse`.
 Open items found by stream agents (coordinator to handle):
 - 2026-12-06 16:10: S6 DONE. results/matrix.csv 45 held-out runs (SIMULATION). Separation and NFZ pass 45/45; every run meets its coverage rule (coverage_ok 45/45; cov_final 1.0 except large none/low s1005 at 0.9995); no-fault runs reach 95 % by T_max. Pooled no-fault victim recall 0.173, false-victim rate 0.257 (swarm.experiments.numbers). Detection-time spec fails in 2/15 high-fault runs (small_high_s1004, medium_high_s1004): scout killed inside the 30 s blackout, declared ~3 s after it ended; same mechanism as the falsification counterexample 'detection masked by blackout'. Report as a spec limitation.
 - Dashboard no longer prints v1 target IDs (swarm/experiments/dashboard.py). Figure 08b legend moved below the axes.

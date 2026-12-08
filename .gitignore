@@ -29,11 +29,13 @@ node_modules/
 /data
 swarm/perception/_dev/
 
-# presentation media: binaries regenerate from scripts/media_collector.py; index files are committed
+# presentation media: screenshots (png/jpg) and index files are committed; videos and the log are not
 /docs/media/**
 !/docs/media/*/
 !/docs/media/index.md
 !/docs/media/index.jsonl
+!/docs/media/*/*.png
+!/docs/media/*/*.jpg
 
 # slide preview PNGs regenerate with docs/slides/render_preview.py
 /docs/slides/preview/
