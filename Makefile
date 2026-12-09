@@ -47,6 +47,7 @@ report-check:
 	@if [ -f "$(REPORT)" ]; then \
 	  srcs="--csv matrix=$(RESULTS)"; [ -f "$(FALSIFY_CSV)" ] && srcs="$$srcs --csv falsify=$(FALSIFY_CSV)"; \
 	  [ -f results/detector_test.csv ] && srcs="$$srcs --csv detector=results/detector_test.csv"; \
+	  [ -f results/detector_test_yolo11s.csv ] && srcs="$$srcs --csv detector_s=results/detector_test_yolo11s.csv"; \
 	  [ -f results/falsification_prefix/falsification.csv ] && srcs="$$srcs --csv falsify_prefix=results/falsification_prefix/falsification.csv"; \
 	  [ -f results/falsification_counterexamples.csv ] && srcs="$$srcs --csv falsify_cex=results/falsification_counterexamples.csv"; \
 	  [ -f results/falsification_nodrift.csv ] && srcs="$$srcs --csv falsify_nodrift=results/falsification_nodrift.csv"; \

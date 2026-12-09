@@ -748,6 +748,16 @@ sliced PyTorch inference on the CPU in the evaluation script; the simulator inst
 detector (`data/weights/heridal_y11n_640.onnx`) on 1280×960 camera frames (Section 6.1). These are the only
 results in this report on real images.
 
+A second detector was trained independently by a team member as a cross-check: YOLO11s on 1024 px HERIDAL tiles,
+from its own photo-level split, with its threshold chosen on its own validation photos
+(`results/detector_test_yolo11s.csv`). It was also scored once on the same 101 test photos, reaching an AP50 of
+<!--num:mean(ap50_voc | split=test)@detector_s-->0.751, with precision
+<!--num:mean(precision | split=test)@detector_s-->0.801 and recall
+<!--num:mean(recall | split=test)@detector_s-->0.715 at its validation threshold. The two detectors were trained
+on different splits, so their validation rows are not comparable, and the planned comparison of both on shared
+validation photos was not done before the deadline. All mission results use the YOLO11n detector built into the
+simulator; neither detector was chosen by its test score.
+
 <!-- Figure provenance: results/figures/07a_detector_pr.png.json records the sha256 of its figure CSV
 (results/figures/csv/07a_detector_pr.csv) and of its inputs (runs/test_eval/metrics.json, runs/val_eval/metrics.json,
 runs/test_eval/pr_curve.csv). All four matched the files on disk on 2026-12-06. make report-check now re-verifies these hashes on every run. -->
@@ -1139,7 +1149,7 @@ counterexamples make this concrete. Future work:
 | Team Member 1 | TODO(team) |
 | Team Member 2 | TODO(team) |
 | Team Member 3 | TODO(team) |
-| Team Member 4 | TODO(team) |
+| Shubham Kulkarni | Simulation environment and vision-based person tagging (assigned roles). Built an independent simulator and perception pipeline in parallel with the team stack (PR #1, not merged into it): camera rendering of the LINZ orthophotos with composited HERIDAL people and distractors, kinematic flight, radio and fault models, a 10 Hz trace for the STL monitors, geotagging and per-look tags. Trained and scored the second HERIDAL detector (YOLO11s, Section 6.2). Measured on tuning seeds how detection drops from real photos to simulated frames. Drafted an architecture section and perception slides on the PR #1 branch. |
 | Team Member 5 | TODO(team) |
 
 ## AI-Use Declaration
@@ -1155,8 +1165,9 @@ A coordinating agent managed specialist subagents, which carried out:
 Every AI contribution is recorded, with date, purpose and the files affected, in `AI_LOG.md` in the repository.
 Every result number in this report is computed by scripts from the result files and checked by
 `make report-check`; no result was typed by an AI or a person. References were found and checked against their
-sources during the research phase. TODO(team): state which parts each team member reviewed, rewrote or wrote
-without AI assistance.
+sources during the research phase. Shubham Kulkarni's work (PR #1 and the second detector) was done with Claude Code under his direction and is
+logged in `AI_LOG.md` on that branch. TODO(team): state which parts each other team member reviewed, rewrote or
+wrote without AI assistance.
 
 ## References
 
