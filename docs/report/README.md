@@ -17,7 +17,7 @@ write a tag's filter pipe with no space before it, e.g. `max(deadline_s| map_siz
 
     .venv/bin/python -m swarm.experiments.stats_check docs/report/report.md \
       --csv matrix=results/matrix.csv --csv falsify=results/falsification.csv \
-      --csv detector=results/detector_test.csv \
+      --csv detector=results/detector_test.csv --csv detector_s=results/detector_test_yolo11s.csv \
       --csv falsify_prefix=results/falsification_prefix/falsification.csv \
       --csv falsify_cex=results/falsification_counterexamples.csv \
       --csv falsify_nodrift=results/falsification_nodrift.csv \
@@ -25,7 +25,7 @@ write a tag's filter pipe with no space before it, e.g. `max(deadline_s| map_siz
 
 Sources: `falsify` is the final falsification run (after the safety fixes), `falsify_prefix` the first run
 (before them), `falsify_cex` the classified counterexamples of the final run, `falsify_nodrift` the run with
-silent drift removed from the search space, `detector` the HERIDAL val/test rows, `modes` the detector-mode and
+silent drift removed from the search space, `detector` the HERIDAL val/test rows, `detector_s` the second detector's (YOLO11s) val/test rows, `modes` the detector-mode and
 rendering comparison on tuning seeds. Drop a `--csv` and every tag that uses that source fails.
     .venv/bin/python docs/report/realign_tables.py docs/report/report.md
 
